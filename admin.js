@@ -15,6 +15,37 @@
     comments: JSON.parse(localStorage.getItem('nk_comments') || JSON.stringify(DATA.initialComments))
   };
 
+  function hashPass(str) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= c + i;
+      h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function getAdminCreds() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('bm_admin_cred') || 'null');
+      if (saved && saved.username && saved.hash) return saved;
+    } catch (_) {}
+    return { username: 'admin', hash: '4663fdbdfbb88b3c' };
+  }
+
+  function isAuthenticated() {
+    return sessionStorage.getItem('bm_admin_auth') === '1' || localStorage.getItem('bm_admin_auth') === '1';
+  }
+
+  function setAuthVisibility(authed) {
+    $('#admin-login-screen').classList.toggle('hidden', authed);
+    $('#admin-topbar').classList.toggle('hidden', !authed);
+    $('#admin-shell').classList.toggle('hidden', !authed);
+  }
+
   const $ = (sel) => document.querySelector(sel);
 
   function showToast(msg) {
@@ -147,6 +178,7 @@
     if (tabName === 'manage') renderManageList();
     if (tabName === 'ads') fillAdsForm();
     if (tabName === 'comments') renderCommentsModerator();
+    if (tabName === 'security') $('#sec-username').value = getAdminCreds().username;
   }
 
   function renderManageList() {
@@ -252,6 +284,71 @@
     loadPersistedContent();
     applyTheme();
     updateBadges();
+    setAuthVisibility(isAuthenticated());
+
+    $('#toggle-login-pass').addEventListener('click', () => {
+      const input = $('#login-password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+
+    $('#admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = $('#login-username').value.trim().toLowerCase();
+      const pass = $('#login-password').value;
+      const remember = $('#login-remember').checked;
+      const creds = getAdminCreds();
+
+      const userMatch =
+        user === creds.username.toLowerCase() ||
+        (creds.username === 'admin' && user === 'admin@bidikmedia.com');
+      const passMatch = hashPass(pass) === creds.hash;
+
+      if (!userMatch || !passMatch) {
+        $('#login-error').classList.remove('hidden');
+        return;
+      }
+
+      $('#login-error').classList.add('hidden');
+      sessionStorage.setItem('bm_admin_auth', '1');
+      if (remember) localStorage.setItem('bm_admin_auth', '1');
+      else localStorage.removeItem('bm_admin_auth');
+
+      $('#admin-login-form').reset();
+      setAuthVisibility(true);
+      syncFromServerApi();
+      showToast('Selamat datang di Panel Admin Redaksi!');
+    });
+
+    $('#btn-admin-logout').addEventListener('click', () => {
+      sessionStorage.removeItem('bm_admin_auth');
+      localStorage.removeItem('bm_admin_auth');
+      setAuthVisibility(false);
+      showToast('Anda telah keluar dari Panel Admin.');
+    });
+
+    $('#admin-security-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newUser = $('#sec-username').value.trim();
+      const oldPass = $('#sec-old-pass').value;
+      const newPass = $('#sec-new-pass').value;
+      const creds = getAdminCreds();
+
+      if (hashPass(oldPass) !== creds.hash) {
+        showToast('Password saat ini tidak cocok.');
+        return;
+      }
+      if (!newUser || newPass.length < 6) {
+        showToast('Username wajib diisi dan password baru minimal 6 karakter.');
+        return;
+      }
+      localStorage.setItem(
+        'bm_admin_cred',
+        JSON.stringify({ username: newUser, hash: hashPass(newPass) })
+      );
+      $('#sec-old-pass').value = '';
+      $('#sec-new-pass').value = '';
+      showToast('Username & password admin berhasil diperbarui!');
+    });
 
     $('#post-category').innerHTML = DATA.categories
       .filter((c) => c.id !== 'semua')
@@ -517,7 +614,7 @@
       showToast('Pengaturan iklan berhasil disimpan & disinkronkan ke portal!');
     });
 
-    syncFromServerApi();
+    if (isAuthenticated()) syncFromServerApi();
   }
 
   document.addEventListener('DOMContentLoaded', init);
