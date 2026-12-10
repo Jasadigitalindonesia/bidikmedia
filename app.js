@@ -101,8 +101,9 @@
   function applyAdFree() {
     document.body.classList.toggle('adfree-active', state.adFree);
     const btn = $('#btn-adfree-toggle');
-    btn.classList.toggle('pro-on', state.adFree);
-    $('#adfree-label').textContent = state.adFree ? 'BidikMedia Pro: Bebas Iklan' : 'Mode Iklan: Aktif';
+    if (btn) btn.classList.toggle('pro-on', state.adFree);
+    const label = $('#adfree-label');
+    if (label) label.textContent = state.adFree ? 'BidikMedia Pro: Bebas Iklan' : 'Mode Iklan: Aktif';
     localStorage.setItem('nk_adfree', String(state.adFree));
     renderNewsGrid();
   }
@@ -194,6 +195,21 @@
 
   // ---------------- HERO & TRENDING ----------------
   function renderHeroAndTrending() {
+    const trending = [...DATA.articles].sort((a, b) => b.views - a.views).slice(0, 5);
+    $('#trending-list').innerHTML = trending
+      .map(
+        (a, idx) => `
+        <li class="trending-item" data-open-article="${escapeHtml(a.id)}">
+          <span class="trending-rank">${idx + 1}</span>
+          <div>
+            <div class="trending-title">${escapeHtml(a.title)}</div>
+            <div class="trending-meta">${escapeHtml(a.categoryLabel)} • ${(a.views / 1000).toFixed(1)}rb dibaca</div>
+          </div>
+        </li>
+      `
+      )
+      .join('');
+
     const heroSection = $('#hero-section');
     const shortsSection = $('#shorts-section');
     const isDefaultHome = state.category === 'semua' && !state.search.trim();
@@ -204,7 +220,11 @@
     if (!isDefaultHome) return;
 
     const mainArticle = DATA.articles.find((a) => a.featured) || DATA.articles[0];
-    const subArticles = DATA.articles.filter((a) => a.subHero).slice(0, 2);
+    let subArticles = DATA.articles.filter((a) => a.subHero && a.id !== mainArticle.id).slice(0, 2);
+    if (subArticles.length < 2) {
+      const extras = DATA.articles.filter((a) => a.id !== mainArticle.id && !subArticles.some((s) => s.id === a.id));
+      subArticles = subArticles.concat(extras).slice(0, 2);
+    }
 
     $('#hero-primary').innerHTML = `
       <article class="hero-card" data-open-article="${escapeHtml(mainArticle.id)}">
@@ -241,25 +261,10 @@
             <h3>${escapeHtml(a.title)}</h3>
             <div class="meta-row">
               <span>${escapeHtml(a.author.name)}</span>
-              <span>${a.readTime} mnt baca</span>
+              <span>${a.readTime} mnt</span>
             </div>
           </div>
         </article>
-      `
-      )
-      .join('');
-
-    const trending = [...DATA.articles].sort((a, b) => b.views - a.views).slice(0, 5);
-    $('#trending-list').innerHTML = trending
-      .map(
-        (a, idx) => `
-        <li class="trending-item" data-open-article="${escapeHtml(a.id)}">
-          <span class="trending-rank">0${idx + 1}</span>
-          <div>
-            <div class="trending-title">${escapeHtml(a.title)}</div>
-            <div class="trending-meta">${escapeHtml(a.categoryLabel)} • ${(a.views / 1000).toFixed(1)}rb dibaca</div>
-          </div>
-        </li>
       `
       )
       .join('');
@@ -314,7 +319,7 @@
     const q = state.search.trim();
     if (state.category === 'semua' && !q) {
       bar.classList.add('hidden');
-      $('#feed-title').textContent = 'Berita Terbaru & Mendalam';
+      $('#feed-title').textContent = 'Berita Terbaru';
       return;
     }
     const catObj = DATA.categories.find((c) => c.id === state.category);
@@ -361,13 +366,13 @@
                 class="bookmark-icon-btn ${isSaved ? 'saved' : ''}"
                 data-toggle-bookmark="${escapeHtml(a.id)}"
                 title="Simpan artikel"
-              >${isSaved ? '🔖 Tersimpan' : '🔖 Simpan'}</button>
+              >${isSaved ? 'Tersimpan' : 'Simpan'}</button>
             </div>
             <h3 class="news-card-title" data-open-article="${escapeHtml(a.id)}">${escapeHtml(a.title)}</h3>
             <p class="news-card-excerpt">${escapeHtml(a.subtitle)}</p>
             <div class="meta-row">
-              <span>${escapeHtml(a.author.name)} • ${a.readTime} mnt</span>
-              <span>💬 ${commentCount}</span>
+              <span>${escapeHtml(a.author.name)} • ${escapeHtml(a.publishedAt)} • ${a.readTime} mnt baca</span>
+              <span>${commentCount} Komentar</span>
             </div>
           </div>
         </article>
@@ -389,7 +394,7 @@
               <h3 class="news-card-title">${escapeHtml(nat.title)}</h3>
               <p class="news-card-excerpt">${escapeHtml(nat.desc)}</p>
               <div class="meta-row">
-                <span style="color:#0284c7;font-weight:700;">${escapeHtml(nat.cta)} →</span>
+                <span style="color:var(--accent);font-weight:700;">${escapeHtml(nat.cta)} →</span>
                 <span>Kode: ${escapeHtml(nat.promoCode)}</span>
               </div>
             </div>
@@ -739,11 +744,14 @@
       applyTheme();
     });
 
-    $('#btn-adfree-toggle').addEventListener('click', () => {
-      state.adFree = !state.adFree;
-      applyAdFree();
-      showToast(state.adFree ? 'Mode Bebas Iklan (Pro) diaktifkan' : 'Mode Iklan kembali aktif');
-    });
+    const adFreeBtn = $('#btn-adfree-toggle');
+    if (adFreeBtn) {
+      adFreeBtn.addEventListener('click', () => {
+        state.adFree = !state.adFree;
+        applyAdFree();
+        showToast(state.adFree ? 'Mode Bebas Iklan (Pro) diaktifkan' : 'Mode Iklan kembali aktif');
+      });
+    }
 
     $('#btn-subscribe-pro').addEventListener('click', () => {
       state.adFree = !state.adFree;
@@ -810,7 +818,8 @@
 
     // Media Kit & Newsletter Triggers
     $('#btn-open-mediakit').addEventListener('click', openMediaKitModal);
-    $('#btn-sidebar-mediakit').addEventListener('click', openMediaKitModal);
+    const sidebarMediakitBtn = $('#btn-sidebar-mediakit');
+    if (sidebarMediakitBtn) sidebarMediakitBtn.addEventListener('click', openMediaKitModal);
     $('#footer-mediakit').addEventListener('click', openMediaKitModal);
     $('#footer-pro').addEventListener('click', () => {
       state.adFree = true;
