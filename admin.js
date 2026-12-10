@@ -158,7 +158,95 @@
       })
     );
     pushStateToServer();
+    if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+      window.BIDIKMEDIA_FB.savePortalState({
+        articles: DATA.articles,
+        breakingNews: DATA.breakingNews,
+        ads: {
+          topLeaderboard: DATA.ads.topLeaderboard,
+          midBanner: DATA.ads.midBanner,
+          stickyBottom: DATA.ads.stickyBottom
+        }
+      }).catch(() => {});
+    }
     updateBadges();
+  }
+
+  let fbConnected = false;
+
+  function updateFirebaseStatusUI(connected) {
+    const pill = $('#fb-status-pill');
+    const bannerText = $('#fb-config-status-text');
+    const configured = window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured();
+    if (!configured) {
+      if (pill) {
+        pill.textContent = '💾 Mode Lokal (Belum Firebase)';
+        pill.classList.remove('pro-on');
+      }
+      if (bannerText) {
+        bannerText.textContent = 'Status: Belum terhubung ke Firebase (masih menggunakan penyimpanan lokal).';
+      }
+      return;
+    }
+    if (pill) {
+      pill.textContent = connected ? '🔥 Firebase: Aktif Real-time' : '🔥 Firebase: Menghubungkan...';
+      pill.classList.toggle('pro-on', Boolean(connected));
+    }
+    if (bannerText) {
+      bannerText.textContent = connected
+        ? 'Status: Terhubung ke Firebase Realtime Database ✅ (Semua berita, iklan & komentar tampil live untuk semua pembaca!)'
+        : 'Status: Konfigurasi tersimpan — menghubungkan ke Firebase Realtime Database...';
+    }
+  }
+
+  function fillFirebaseForm() {
+    const cfg = (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.resolveConfig()) || {};
+    $('#fb-apiKey').value = cfg.apiKey || '';
+    $('#fb-databaseURL').value = cfg.databaseURL || '';
+    $('#fb-authDomain').value = cfg.authDomain || '';
+    $('#fb-projectId').value = cfg.projectId || '';
+    $('#fb-storageBucket').value = cfg.storageBucket || '';
+    $('#fb-messagingSenderId').value = cfg.messagingSenderId || '';
+    $('#fb-appId').value = cfg.appId || '';
+    updateFirebaseStatusUI(fbConnected);
+  }
+
+  function startAdminFirebaseSync() {
+    if (!window.BIDIKMEDIA_FB || !window.BIDIKMEDIA_FB.isConfigured()) {
+      updateFirebaseStatusUI(fbConnected);
+      syncFromServerApi();
+      return;
+    }
+    window.BIDIKMEDIA_FB.seedIfEmpty(DATA).catch(() => {});
+    window.BIDIKMEDIA_FB.subscribeAll({
+      onArticles: (articles) => {
+        DATA.articles = articles;
+        localStorage.setItem('bm_articles', JSON.stringify(articles));
+        updateBadges();
+        renderManageList();
+      },
+      onBreaking: (breaking) => {
+        DATA.breakingNews = breaking;
+        localStorage.setItem('bm_breaking', JSON.stringify(breaking));
+      },
+      onAds: (ads) => {
+        if (ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...ads.topLeaderboard };
+        if (ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...ads.midBanner };
+        if (ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...ads.stickyBottom };
+        localStorage.setItem('bm_ads', JSON.stringify(ads));
+        fillAdsForm();
+      },
+      onComments: (commentsMap) => {
+        state.comments = commentsMap;
+        localStorage.setItem('nk_comments', JSON.stringify(commentsMap));
+        updateBadges();
+        renderCommentsModerator();
+      },
+      onConnection: (connected) => {
+        fbConnected = Boolean(connected);
+        updateFirebaseStatusUI(fbConnected);
+      }
+    });
   }
 
   function updateBadges() {
@@ -179,6 +267,7 @@
     if (tabName === 'ads') fillAdsForm();
     if (tabName === 'comments') renderCommentsModerator();
     if (tabName === 'security') $('#sec-username').value = getAdminCreds().username;
+    if (tabName === 'firebase') fillFirebaseForm();
   }
 
   function renderManageList() {
@@ -315,7 +404,7 @@
 
       $('#admin-login-form').reset();
       setAuthVisibility(true);
-      syncFromServerApi();
+      startAdminFirebaseSync();
       showToast('Selamat datang di Panel Admin Redaksi!');
     });
 
@@ -383,11 +472,36 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          $('#post-image-url').value = reader.result;
-          $('#post-image-preview').src = reader.result;
+        if (typeof reader.result !== 'string') return;
+        const rawUrl = reader.result;
+        // Kompres foto agar ringan di Firebase Realtime Database
+        if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+          $('#post-image-url').value = rawUrl;
+          $('#post-image-preview').src = rawUrl;
           showToast('Gambar lokal berhasil dimuat!');
+          return;
         }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 1200;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.82);
+            $('#post-image-url').value = compressed;
+            $('#post-image-preview').src = compressed;
+            showToast('Gambar lokal berhasil dikompres & dimuat!');
+          } catch (_) {
+            $('#post-image-url').value = rawUrl;
+            $('#post-image-preview').src = rawUrl;
+            showToast('Gambar lokal berhasil dimuat!');
+          }
+        };
+        img.src = rawUrl;
       };
       reader.readAsDataURL(file);
     });
@@ -569,6 +683,9 @@
       if (state.comments[articleId]) {
         state.comments[articleId] = state.comments[articleId].filter((c) => c.id !== commentId);
         localStorage.setItem('nk_comments', JSON.stringify(state.comments));
+        if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+          window.BIDIKMEDIA_FB.saveAllComments(state.comments).catch(() => {});
+        }
         renderCommentsModerator();
         showToast('Komentar dihapus.');
       }
@@ -595,6 +712,9 @@
       if (window.location.protocol !== 'file:') {
         fetch('/api/state', { method: 'DELETE' }).catch(() => {});
       }
+      if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+        window.BIDIKMEDIA_FB.forceSeed(DEFAULT_SNAPSHOT).catch(() => {});
+      }
       renderManageList();
       fillAdsForm();
       showToast('Semua berita & iklan dikembalikan ke data awal!');
@@ -614,7 +734,81 @@
       showToast('Pengaturan iklan berhasil disimpan & disinkronkan ke portal!');
     });
 
-    if (isAuthenticated()) syncFromServerApi();
+    // Pengaturan & Parse Config Firebase
+    function collectFirebaseFormConfig() {
+      return {
+        apiKey: $('#fb-apiKey').value.trim(),
+        authDomain: $('#fb-authDomain').value.trim(),
+        databaseURL: $('#fb-databaseURL').value.trim(),
+        projectId: $('#fb-projectId').value.trim(),
+        storageBucket: $('#fb-storageBucket').value.trim(),
+        messagingSenderId: $('#fb-messagingSenderId').value.trim(),
+        appId: $('#fb-appId').value.trim()
+      };
+    }
+
+    $('#btn-fb-parse').addEventListener('click', () => {
+      const raw = $('#fb-paste-json').value;
+      const keys = ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      let matched = 0;
+      keys.forEach((k) => {
+        const re = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+        const m = raw.match(re);
+        if (m && m[1]) {
+          const input = $(`#fb-${k}`);
+          if (input) {
+            input.value = m[1].trim();
+            matched += 1;
+          }
+        }
+      });
+      showToast(matched > 0 ? `${matched} kolom konfigurasi Firebase berhasil terisi!` : 'Tidak ditemukan format config Firebase yang cocok.');
+    });
+
+    $('#admin-firebase-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cfg = collectFirebaseFormConfig();
+      if (!cfg.apiKey || !cfg.databaseURL || !cfg.projectId) {
+        showToast('apiKey, databaseURL, dan projectId wajib diisi.');
+        return;
+      }
+      localStorage.setItem('bm_firebase_config', JSON.stringify(cfg));
+      window.BIDIKMEDIA_FIREBASE_CONFIG = cfg;
+      showToast('Konfigurasi disimpan! Menghubungkan ke Firebase... (Download firebase-config.js untuk GitHub)');
+      startAdminFirebaseSync();
+    });
+
+    $('#btn-fb-seed').addEventListener('click', async () => {
+      if (!window.BIDIKMEDIA_FB || !window.BIDIKMEDIA_FB.isConfigured()) {
+        showToast('Simpan konfigurasi Firebase terlebih dahulu.');
+        return;
+      }
+      try {
+        await window.BIDIKMEDIA_FB.forceSeed(DATA);
+        showToast('Seluruh berita, iklan & komentar saat ini berhasil dikirim ke Firebase!');
+      } catch (err) {
+        showToast('Gagal mengirim ke Firebase. Cek Database URL & Rules di Firebase Console.');
+      }
+    });
+
+    $('#btn-fb-download').addEventListener('click', () => {
+      const cfg = collectFirebaseFormConfig();
+      const content =
+        '// Konfigurasi Firebase Realtime Database untuk bidikmedia.com\n' +
+        'window.BIDIKMEDIA_FIREBASE_CONFIG = ' +
+        JSON.stringify(cfg, null, 2) +
+        ';\n';
+      const blob = new Blob([content], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'firebase-config.js';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('firebase-config.js diunduh! Ganti file di folder proyek & upload ke GitHub.');
+    });
+
+    if (isAuthenticated()) startAdminFirebaseSync();
   }
 
   document.addEventListener('DOMContentLoaded', init);

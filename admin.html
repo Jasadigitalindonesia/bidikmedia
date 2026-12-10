@@ -343,6 +343,7 @@
       </div>
 
       <div class="admin-topbar-actions">
+        <span id="fb-status-pill" class="utility-pill" title="Status Koneksi Firebase">🔥 Firebase: Lokal</span>
         <button id="btn-theme-toggle" class="theme-btn" type="button">
           <span id="theme-icon">🌙</span>
           <span id="theme-text">Gelap</span>
@@ -373,6 +374,9 @@
       </button>
       <button type="button" class="admin-nav-btn" data-admin-tab="security">
         <span>🔐 Akun &amp; Password</span>
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="firebase">
+        <span>🔥 Database Firebase</span>
       </button>
     </aside>
 
@@ -603,11 +607,90 @@
           <button type="submit" class="btn-primary-sm">💾 Simpan Password Baru</button>
         </form>
       </section>
+
+      <!-- PANEL 6: DATABASE FIREBASE REALTIME -->
+      <section class="admin-panel hidden" id="admin-tab-firebase">
+        <div class="admin-section-head">
+          <div>
+            <h1>Database Firebase Realtime</h1>
+            <span style="font-size:13px;color:var(--text-soft);">Hubungkan ke Firebase Realtime Database agar berita, iklan, dan komentar langsung tampil ke semua pembaca secara real-time.</span>
+          </div>
+        </div>
+
+        <div id="fb-config-banner" class="sidebar-card" style="margin-bottom:18px;background:var(--surface-alt);">
+          <strong id="fb-config-status-text">Status: Belum terhubung ke Firebase (menggunakan penyimpanan lokal)</strong>
+          <p style="margin:6px 0 0;font-size:13px;color:var(--text-muted);">
+            Isi konfigurasi dari <strong>Firebase Console → Project Settings → Your apps (Web)</strong>, lalu klik <strong>Download firebase-config.js</strong> dan unggah ke GitHub agar aktif untuk semua pengunjung.
+          </p>
+        </div>
+
+        <form id="admin-firebase-form" class="admin-form">
+          <div class="admin-form-grid">
+            <div class="form-field span-2">
+              <label for="fb-paste-json">Tempel Cepat Cuplikan <code>firebaseConfig</code> dari Firebase Console (opsional)</label>
+              <textarea id="fb-paste-json" rows="4" placeholder='Tempel di sini lalu klik tombol "Isi Otomatis" (contoh: apiKey: "...", databaseURL: "https://...-default-rtdb.firebaseio.com", ...)'></textarea>
+              <button type="button" class="btn-ghost-sm" id="btn-fb-parse" style="align-self:flex-start;margin-top:4px;">⚡ Isi Otomatis dari Teks</button>
+            </div>
+
+            <div class="form-field">
+              <label for="fb-apiKey">apiKey *</label>
+              <input type="text" id="fb-apiKey" placeholder="AIzaSy..." required />
+            </div>
+            <div class="form-field">
+              <label for="fb-databaseURL">databaseURL *</label>
+              <input type="text" id="fb-databaseURL" placeholder="https://nama-project-default-rtdb.firebaseio.com" required />
+            </div>
+            <div class="form-field">
+              <label for="fb-authDomain">authDomain</label>
+              <input type="text" id="fb-authDomain" placeholder="nama-project.firebaseapp.com" />
+            </div>
+            <div class="form-field">
+              <label for="fb-projectId">projectId *</label>
+              <input type="text" id="fb-projectId" placeholder="nama-project" required />
+            </div>
+            <div class="form-field">
+              <label for="fb-storageBucket">storageBucket</label>
+              <input type="text" id="fb-storageBucket" placeholder="nama-project.firebasestorage.app" />
+            </div>
+            <div class="form-field">
+              <label for="fb-messagingSenderId">messagingSenderId</label>
+              <input type="text" id="fb-messagingSenderId" placeholder="1234567890" />
+            </div>
+            <div class="form-field span-2">
+              <label for="fb-appId">appId</label>
+              <input type="text" id="fb-appId" placeholder="1:1234567890:web:abcdef" />
+            </div>
+          </div>
+
+          <div class="admin-form-actions">
+            <button type="submit" class="btn-primary-sm">🔥 Simpan &amp; Hubungkan Firebase</button>
+            <button type="button" class="btn-ghost-sm" id="btn-fb-seed">⬆️ Kirim Berita Saat Ini ke Firebase</button>
+            <button type="button" class="btn-ghost-sm" id="btn-fb-download">⬇️ Download firebase-config.js</button>
+          </div>
+        </form>
+
+        <div class="admin-ad-box" style="margin-top:20px;">
+          <h4>Aturan Keamanan (Rules) di Firebase Realtime Database</h4>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Buka menu <strong>Realtime Database → Rules</strong> di Firebase Console dan pastikan rule berikut terpasang saat pengujian:</p>
+          <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;margin:0;">{
+  "rules": {
+    "bidikmedia": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}</pre>
+        </div>
+      </section>
     </main>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-sync.js"></script>
   <script src="data.js"></script>
   <script src="admin.js"></script>
 </body>

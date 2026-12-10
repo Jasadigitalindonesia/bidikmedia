@@ -922,8 +922,21 @@
 
       const pollBtn = e.target.closest('[data-poll-opt]');
       if (pollBtn) {
-        state.pollVote = pollBtn.getAttribute('data-poll-opt');
+        const prevVote = state.pollVote;
+        const chosen = pollBtn.getAttribute('data-poll-opt');
+        state.pollVote = chosen;
         localStorage.setItem('nk_poll_vote', state.pollVote);
+        if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+          const counts = {};
+          DATA.poll.options.forEach((o) => {
+            let v = o.votes;
+            if (prevVote === o.id) v = Math.max(0, v - 1);
+            if (chosen === o.id) v += 1;
+            o.votes = v;
+            counts[o.id] = v;
+          });
+          window.BIDIKMEDIA_FB.savePollCounts(counts).catch(() => {});
+        }
         renderPoll();
         showToast('Suara Anda dalam polling telah direkam!');
         return;
@@ -966,6 +979,9 @@
         if (target) {
           target.likes += 1;
           localStorage.setItem('nk_comments', JSON.stringify(state.comments));
+          if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+            window.BIDIKMEDIA_FB.saveComments(state.activeArticleId, list).catch(() => {});
+          }
           const sec = $('#comments-section');
           if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
         }
@@ -1000,6 +1016,9 @@
           likes: 0
         });
         localStorage.setItem('nk_comments', JSON.stringify(state.comments));
+        if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+          window.BIDIKMEDIA_FB.saveComments(state.activeArticleId, state.comments[state.activeArticleId]).catch(() => {});
+        }
         const sec = $('#comments-section');
         if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
         renderNewsGrid();
@@ -1041,10 +1060,57 @@
     });
   }
 
+  function startRealtimeSync() {
+    if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+      window.BIDIKMEDIA_FB.seedIfEmpty(DATA).catch(() => {});
+      window.BIDIKMEDIA_FB.subscribeAll({
+        onArticles: (articles) => {
+          DATA.articles = articles;
+          localStorage.setItem('bm_articles', JSON.stringify(articles));
+          renderHeroAndTrending();
+          renderNewsGrid();
+        },
+        onBreaking: (breaking) => {
+          DATA.breakingNews = breaking;
+          localStorage.setItem('bm_breaking', JSON.stringify(breaking));
+          state.breakingIndex = 0;
+          renderBreaking();
+        },
+        onAds: (ads) => {
+          if (ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...ads.topLeaderboard };
+          if (ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...ads.midBanner };
+          if (ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...ads.stickyBottom };
+          localStorage.setItem('bm_ads', JSON.stringify(ads));
+          applyAdsContent();
+        },
+        onComments: (commentsMap) => {
+          state.comments = commentsMap;
+          localStorage.setItem('nk_comments', JSON.stringify(commentsMap));
+          renderNewsGrid();
+          if (state.activeArticleId) {
+            const sec = $('#comments-section');
+            if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
+          }
+        },
+        onPollCounts: (counts) => {
+          DATA.poll.options.forEach((o) => {
+            if (typeof counts[o.id] === 'number') o.votes = counts[o.id];
+          });
+          renderPoll();
+        }
+      });
+      return;
+    }
+    syncFromServerApi();
+  }
+
   async function syncFromServerApi() {
     if (window.location.protocol === 'file:') return;
     try {
-      const res = await fetch('/api/state', { cache: 'no-store' });
+      let res = await fetch('/api/state', { cache: 'no-store' });
+      if (!res.ok) {
+        res = await fetch('portal-state.json', { cache: 'no-store' });
+      }
       if (!res.ok) return;
       const remote = await res.json();
       let changed = false;
@@ -1090,7 +1156,7 @@
     renderPoll();
     $('#saved-count').textContent = String(state.bookmarks.length);
     bindEvents();
-    syncFromServerApi();
+    startRealtimeSync();
   }
 
   document.addEventListener('DOMContentLoaded', init);
