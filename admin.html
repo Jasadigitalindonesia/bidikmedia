@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin Redaksi — bidikmedia.com</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Tata letak khusus halaman Panel Admin terpisah */
+    body.admin-page {
+      padding-bottom: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-topbar {
+      background: #0b1120;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .admin-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 24px;
+      max-width: 1380px;
+      margin-inline: auto;
+      flex-wrap: wrap;
+    }
+
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .admin-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-portal-link:hover {
+      background: var(--accent-hover);
+    }
+
+    .admin-shell {
+      flex: 1;
+      width: min(1380px, 100%);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      padding: 24px;
+      align-items: start;
+    }
+
+    .admin-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      position: sticky;
+      top: 78px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .admin-nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 10px 4px;
+    }
+
+    .admin-nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-nav-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .admin-nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+
+    .admin-workspace {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .admin-section-head h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .admin-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .admin-preview-box img {
+      width: 140px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .comment-admin-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      .admin-sidebar {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .admin-nav-label {
+        display: none;
+      }
+      .admin-nav-btn {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body class="admin-page">
+  <!-- HEADER KHUSUS ADMIN -->
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <div class="admin-brand">
+        <span class="brand-mark">B</span>
+        <div>
+          <div class="admin-brand-title">bidikmedia<span class="brand-dot">.com</span> <span class="admin-badge" style="margin-left:6px;">ADMIN REDAKSI</span></div>
+          <div style="font-size:12px;color:#94a3b8;">Sistem Manajemen Berita, Iklan &amp; Komentar</div>
+        </div>
+      </div>
+
+      <div class="admin-topbar-actions">
+        <button id="btn-theme-toggle" class="theme-btn" type="button">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">Gelap</span>
+        </button>
+        <a href="index.html" target="_blank" rel="noopener" class="admin-portal-link">🌐 Buka Portal Utama ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE ADMIN TERPISAH -->
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Menu Admin">
+      <div class="admin-nav-label">Navigasi CMS</div>
+      <button type="button" class="admin-nav-btn active" data-admin-tab="compose">
+        <span>✍️ Post / Edit Berita</span>
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="manage">
+        <span>📰 Kelola Berita</span>
+        <span class="badge-count" id="admin-article-count">0</span>
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="ads">
+        <span>📢 Kelola Iklan</span>
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="comments">
+        <span>💬 Moderasi Komentar</span>
+        <span class="badge-count" id="admin-comment-count">0</span>
+      </button>
+    </aside>
+
+    <main class="admin-workspace">
+      <!-- PANEL 1: POST / EDIT BERITA -->
+      <section class="admin-panel" id="admin-tab-compose">
+        <div class="admin-section-head">
+          <div>
+            <h1 id="compose-heading">Tulis &amp; Publikasikan Berita Baru</h1>
+            <span style="font-size:13px;color:var(--text-soft);">Berita yang dipublikasikan langsung tampil di halaman utama portal bidikmedia.com.</span>
+          </div>
+          <button type="button" class="btn-ghost-sm hidden" id="admin-cancel-edit">✕ Batal Mode Edit</button>
+        </div>
+
+        <form id="admin-post-form" class="admin-form">
+          <input type="hidden" id="admin-edit-id" value="" />
+          <div class="admin-form-grid">
+            <div class="form-field span-2">
+              <label for="post-title">Judul Berita *</label>
+              <input type="text" id="post-title" placeholder="Contoh: Inovasi Startup Hijau Indonesia Tarik Minat Investor Global" required />
+            </div>
+
+            <div class="form-field span-2">
+              <label for="post-subtitle">Subjudul / Ringkasan Singkat *</label>
+              <textarea id="post-subtitle" rows="2" placeholder="Ringkasan 1-2 kalimat yang menarik pembaca..." required></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="post-category">Kategori *</label>
+              <select id="post-category" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="post-readtime">Estimasi Waktu Baca (Menit)</label>
+              <input type="number" id="post-readtime" min="1" max="30" value="4" />
+            </div>
+
+            <div class="form-field">
+              <label for="post-author">Nama Penulis *</label>
+              <input type="text" id="post-author" value="Redaksi BidikMedia" required />
+            </div>
+
+            <div class="form-field">
+              <label for="post-role">Jabatan Penulis</label>
+              <input type="text" id="post-role" value="Jurnalis &amp; Editor" />
+            </div>
+
+            <div class="form-field">
+              <label for="post-image-preset">Pilih Ilustrasi Bawaan</label>
+              <select id="post-image-preset">
+                <option value="assets/images/news-ai-tech.svg">Teknologi &amp; AI</option>
+                <option value="assets/images/hero-smartcity.svg">Kota Pintar &amp; MRT</option>
+                <option value="assets/images/news-ekonomi.svg">Ekonomi &amp; Fintech</option>
+                <option value="assets/images/news-olahraga.svg">Olahraga &amp; Arena</option>
+                <option value="assets/images/news-nusantara.svg">Wisata &amp; Nusantara</option>
+                <option value="assets/images/ad-ev-promo.svg">Otomotif &amp; EV</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="post-image-file">Atau Upload Gambar dari Komputer</label>
+              <input type="file" id="post-image-file" accept="image/*" />
+            </div>
+
+            <div class="form-field span-2">
+              <label for="post-image-url">URL / Path Gambar &amp; Pratinjau</label>
+              <div class="admin-preview-box">
+                <img id="post-image-preview" src="assets/images/news-ai-tech.svg" alt="Pratinjau gambar berita" />
+                <div style="flex:1;">
+                  <input type="text" id="post-image-url" value="assets/images/news-ai-tech.svg" placeholder="https://... atau assets/images/..." />
+                  <small style="display:block;margin-top:6px;color:var(--text-soft);">Bisa pilih ilustrasi bawaan, upload file gambar lokal, atau tempel URL gambar.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field span-2">
+              <label for="post-image-caption">Keterangan Foto (Caption)</label>
+              <input type="text" id="post-image-caption" placeholder="Contoh: Suasana peluncuran produk di Jakarta. (Foto: Dok. BidikMedia)" />
+            </div>
+
+            <div class="form-field span-2">
+              <label for="post-summary-points">3 Poin Ringkasan Cepat (satu poin per baris, opsional)</label>
+              <textarea id="post-summary-points" rows="3" placeholder="Poin penting pertama&#10;Poin penting kedua&#10;Poin penting ketiga"></textarea>
+            </div>
+
+            <div class="form-field span-2">
+              <label for="post-body">Isi Lengkap Berita * (pisahkan paragraf dengan Enter kosong)</label>
+              <textarea id="post-body" rows="8" placeholder="Tulis paragraf pembuka berita di sini...&#10;&#10;Tulis paragraf kedua di sini..." required></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="post-quote">Kutipan Sorotan (Pull Quote)</label>
+              <input type="text" id="post-quote" placeholder="Kutipan narasumber yang paling kuat..." />
+            </div>
+
+            <div class="form-field">
+              <label for="post-tags">Tags (pisahkan dengan koma)</label>
+              <input type="text" id="post-tags" placeholder="AI, Nasional, Inovasi" />
+            </div>
+
+            <div class="form-field span-2 admin-checkboxes">
+              <label class="check-pill"><input type="checkbox" id="post-featured" /> Jadikan Berita Utama (Hero)</label>
+              <label class="check-pill"><input type="checkbox" id="post-breaking" /> Masuk Kilas Terkini (Breaking)</label>
+              <label class="check-pill"><input type="checkbox" id="post-opinion" /> Tandai sebagai Opini</label>
+            </div>
+          </div>
+
+          <div class="admin-form-actions">
+            <button type="submit" class="btn-primary-sm" id="admin-submit-btn">🚀 Publikasikan Berita</button>
+            <button type="reset" class="btn-ghost-sm" id="admin-reset-form">Bersihkan Form</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- PANEL 2: KELOLA SEMUA BERITA -->
+      <section class="admin-panel hidden" id="admin-tab-manage">
+        <div class="admin-section-head">
+          <div>
+            <h1>Kelola Semua Berita</h1>
+            <span style="font-size:13px;color:var(--text-soft);">Edit, hapus, atau cadangkan seluruh artikel portal berita.</span>
+          </div>
+          <button type="button" class="btn-primary-sm" id="btn-go-compose">+ Tulis Berita Baru</button>
+        </div>
+
+        <div class="admin-stats-grid" id="admin-stats-grid"></div>
+        <div class="admin-manage-toolbar">
+          <input type="search" id="admin-manage-search" class="search-input" placeholder="Cari judul, kategori, atau penulis..." />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost-sm" id="btn-export-json">⬇️ Export JSON</button>
+            <button type="button" class="btn-danger-sm" id="btn-reset-all-data">↺ Reset Data Bawaan</button>
+          </div>
+        </div>
+        <div class="admin-article-list" id="admin-article-list" style="max-height:560px;"></div>
+      </section>
+
+      <!-- PANEL 3: KELOLA IKLAN -->
+      <section class="admin-panel hidden" id="admin-tab-ads">
+        <div class="admin-section-head">
+          <div>
+            <h1>Kelola Slot Iklan Portal</h1>
+            <span style="font-size:13px;color:var(--text-soft);">Atur materi iklan Leaderboard, Banner Tengah, dan Sticky Anchor di halaman utama.</span>
+          </div>
+        </div>
+
+        <form id="admin-ads-form" class="admin-form">
+          <div class="admin-ad-box">
+            <h4>1. Top Leaderboard Billboard (970×110)</h4>
+            <div class="admin-form-grid">
+              <div class="form-field">
+                <label for="ad-edit-top-brand">Nama Pengiklan</label>
+                <input type="text" id="ad-edit-top-brand" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-top-code">Kode Promo</label>
+                <input type="text" id="ad-edit-top-code" required />
+              </div>
+              <div class="form-field span-2">
+                <label for="ad-edit-top-title">Judul Iklan Utama</label>
+                <input type="text" id="ad-edit-top-title" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-top-desc">Deskripsi Singkat</label>
+                <input type="text" id="ad-edit-top-desc" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-top-cta">Teks Tombol CTA</label>
+                <input type="text" id="ad-edit-top-cta" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-ad-box">
+            <h4>2. Mid-Page Wide Billboard &amp; Sticky Anchor</h4>
+            <div class="admin-form-grid">
+              <div class="form-field span-2">
+                <label for="ad-edit-mid-title">Judul Banner Tengah</label>
+                <input type="text" id="ad-edit-mid-title" required />
+              </div>
+              <div class="form-field span-2">
+                <label for="ad-edit-mid-desc">Deskripsi Banner Tengah</label>
+                <input type="text" id="ad-edit-mid-desc" required />
+              </div>
+              <div class="form-field span-2">
+                <label for="ad-edit-sticky-text">Teks Sticky Anchor Bawah</label>
+                <input type="text" id="ad-edit-sticky-text" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-actions">
+            <button type="submit" class="btn-primary-sm">💾 Simpan Pengaturan Iklan</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- PANEL 4: MODERASI KOMENTAR -->
+      <section class="admin-panel hidden" id="admin-tab-comments">
+        <div class="admin-section-head">
+          <div>
+            <h1>Moderasi Komentar Pembaca</h1>
+            <span style="font-size:13px;color:var(--text-soft);">Pantau dan hapus komentar pembaca di seluruh artikel.</span>
+          </div>
+        </div>
+        <div id="admin-comments-list" class="admin-article-list" style="max-height:580px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
+

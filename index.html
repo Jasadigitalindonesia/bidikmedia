@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bidikmedia.com — Portal Berita Kekinian, Analisis Data & Gaya Hidup</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP UTILITY BAR -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span id="live-date" class="utility-item">Kamis, 10 Desember 2026</span>
+        <span class="utility-divider">•</span>
+        <div class="weather-widget">
+          <select id="city-select" aria-label="Pilih Kota Cuaca" class="city-select"></select>
+          <span id="weather-display" class="weather-display">⛅ 31°C Cerah Berawan</span>
+        </div>
+      </div>
+      <div class="utility-right">
+        <button id="btn-adfree-toggle" class="utility-pill" type="button" title="Simulasi tampilan pembaca Pro tanpa iklan">
+          <span class="dot-pro"></span>
+          <span id="adfree-label">Mode Iklan: Aktif</span>
+        </button>
+        <button id="btn-open-mediakit" class="utility-link" type="button">Pasang Iklan</button>
+        <button id="btn-open-newsletter" class="utility-link" type="button">Buletin Pagi</button>
+        <button id="btn-theme-toggle" class="theme-btn" type="button" aria-label="Ganti Tema">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">Gelap</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARKET & FINANCE TICKER -->
+  <div class="market-bar">
+    <div class="container market-inner">
+      <span class="market-tag">PASAR LIVE</span>
+      <div class="market-track" id="market-ticker"></div>
+    </div>
+  </div>
+
+  <!-- HEADER & MAIN NAVIGATION -->
+  <header class="site-header" id="site-header">
+    <div class="container header-main">
+      <div class="brand-wrap">
+        <a href="#beranda" class="brand-logo" id="brand-home">
+          <span class="brand-mark">B</span>
+          <span class="brand-name">bidikmedia<span class="brand-dot">.com</span></span>
+        </a>
+        <span class="brand-tagline">Cepat • Akurat • Kekinian</span>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Cari berita, topik AI, QRIS, MRT, opini... (tekan /)"
+          autocomplete="off"
+        />
+        <button id="search-clear" class="search-clear hidden" type="button" aria-label="Bersihkan pencarian">✕</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-saved-drawer" class="action-btn" type="button" title="Artikel Tersimpan">
+          <span>🔖</span>
+          <span class="action-label">Tersimpan</span>
+          <span id="saved-count" class="badge-count">0</span>
+        </button>
+        <button id="btn-subscribe-pro" class="btn-primary-sm" type="button">BidikMedia Pro</button>
+      </div>
+    </div>
+
+    <!-- CATEGORY NAV -->
+    <nav class="category-nav" aria-label="Kategori Berita">
+      <div class="container category-scroll" id="category-tabs"></div>
+    </nav>
+  </header>
+
+  <!-- BREAKING NEWS TICKER -->
+  <div class="breaking-bar">
+    <div class="container breaking-inner">
+      <span class="breaking-badge">
+        <span class="pulse-dot"></span>
+        KILAS TERKINI
+      </span>
+      <div class="breaking-viewport">
+        <div class="breaking-track" id="breaking-track"></div>
+      </div>
+      <div class="breaking-controls">
+        <button id="breaking-prev" class="icon-mini" type="button" aria-label="Berita sebelumnya">‹</button>
+        <button id="breaking-next" class="icon-mini" type="button" aria-label="Berita berikutnya">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLOT IKLAN #1: TOP LEADERBOARD BILLBOARD (970x110) -->
+  <section class="container ad-slot-wrapper" id="slot-top-leaderboard">
+    <div class="ad-leaderboard" id="ad-top-card">
+      <div class="ad-meta-row">
+        <span class="ad-label" id="ad-top-badge">IKLAN UTAMA • LEADERBOARD</span>
+        <button class="ad-close-btn" data-close-ad="slot-top-leaderboard" type="button" title="Tutup Iklan">Tutup ✕</button>
+      </div>
+      <div class="ad-leaderboard-body">
+        <div class="ad-lb-copy">
+          <span class="ad-brand-pill" id="ad-top-brand">Bank Digital NeoNusa</span>
+          <h2 id="ad-top-title">Buka Rekening NeoNusa dalam 3 Menit — Bunga 6,5% p.a &amp; Cashback QRIS 10%!</h2>
+          <p id="ad-top-desc">Bebas biaya transfer BI-FAST tanpa batas &amp; kartu debit virtual instan.</p>
+        </div>
+        <div class="ad-lb-cta-wrap">
+          <button class="ad-cta-btn" id="ad-top-cta" type="button">Klaim Bonus Rp150Rb →</button>
+          <span class="ad-promo-hint">Kode: <strong id="ad-top-code">BIDIK150</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="container main-layout" id="main-content">
+    <!-- SEARCH / FILTER BANNER (dinamis jika sedang cari / filter kategori) -->
+    <div id="filter-status-bar" class="filter-status-bar hidden">
+      <div>
+        <span id="filter-status-text">Menampilkan hasil</span>
+      </div>
+      <button id="btn-reset-filters" class="btn-ghost-sm" type="button">Reset Filter</button>
+    </div>
+
+    <!-- HERO BENTO + SIDEBAR -->
+    <section class="hero-grid" id="hero-section">
+      <div class="hero-primary" id="hero-primary"></div>
+      <div class="hero-secondary" id="hero-secondary"></div>
+
+      <!-- SIDEBAR KANAN: TRENDING + MPU AD + POLLING -->
+      <aside class="hero-sidebar">
+        <!-- WIDGET TERPOPULER -->
+        <div class="sidebar-card">
+          <div class="card-head">
+            <h3>🔥 Terpopuler Hari Ini</h3>
+            <span class="card-sub">Real-time</span>
+          </div>
+          <ol class="trending-list" id="trending-list"></ol>
+        </div>
+
+        <!-- SLOT IKLAN #2: SIDEBAR MPU / HALF-PAGE (ROTATING) -->
+        <div class="ad-slot-wrapper" id="slot-sidebar-mpu">
+          <div class="ad-mpu" id="ad-mpu-card">
+            <div class="ad-meta-row">
+              <span class="ad-label" id="ad-mpu-badge">IKLAN • MPU 300×350</span>
+              <div class="ad-mpu-controls">
+                <button class="ad-switch-btn" id="btn-rotate-mpu" type="button" title="Ganti Iklan">↻</button>
+                <button class="ad-close-btn" data-close-ad="slot-sidebar-mpu" type="button" title="Tutup Iklan">✕</button>
+              </div>
+            </div>
+            <span class="ad-mpu-kicker" id="ad-mpu-kicker">PRE-ORDER DIBUKA</span>
+            <h4 class="ad-mpu-title" id="ad-mpu-title">Aether X1 Pro 5G</h4>
+            <p class="ad-mpu-desc" id="ad-mpu-desc">Kamera Periskop 200MP + Chipset AI Generasi Baru. Cicilan 0% mulai Rp699rb/bln.</p>
+            <div class="ad-mpu-footer">
+              <button class="ad-mpu-cta" id="ad-mpu-cta" type="button">Lihat Spesifikasi</button>
+              <span class="ad-mpu-advertiser" id="ad-mpu-advertiser">oleh Aether Mobile Indonesia</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VISUAL STORIES / KINISHORTS -->
+    <section class="section-block" id="shorts-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">VISUAL &amp; KILAS VIDEO</span>
+          <h2 class="section-title">KiniShorts &amp; Sorotan Visual</h2>
+        </div>
+        <span class="section-note">Klik kartu untuk ringkasan cepat</span>
+      </div>
+      <div class="shorts-grid" id="shorts-grid"></div>
+    </section>
+
+    <!-- SLOT IKLAN #3: MID-PAGE WIDE EV BILLBOARD -->
+    <section class="ad-slot-wrapper section-block" id="slot-mid-banner">
+      <div class="ad-wide-banner">
+        <div class="ad-wide-overlay">
+          <div class="ad-meta-row">
+            <span class="ad-label" id="ad-mid-badge">IKLAN DISPLAY • BILLBOARD WIDE</span>
+            <button class="ad-close-btn" data-close-ad="slot-mid-banner" type="button">Tutup ✕</button>
+          </div>
+          <span class="ad-wide-kicker" id="ad-mid-kicker">MOBIL LISTRIK KELUARGA 2027</span>
+          <h3 id="ad-mid-title">Veloce Volta S1 — Jarak Tempuh 580 Km Sekali Cas</h3>
+          <p id="ad-mid-desc">Nikmati subsidi tukar tambah Rp25 Juta, gratis wall charger rumah, dan garansi baterai seumur hidup.</p>
+          <div class="ad-wide-actions">
+            <button class="ad-cta-btn" id="ad-mid-cta" type="button">Jadwalkan Test Drive</button>
+            <span class="ad-promo-hint">Promo: <strong id="ad-mid-code">VOLTA2027</strong></span>
+          </div>
+        </div>
+        <div class="ad-wide-visual">
+          <img id="ad-mid-img" src="assets/images/ad-ev-promo.svg" alt="Iklan Mobil Listrik Veloce Volta S1" />
+        </div>
+      </div>
+    </section>
+
+    <!-- BERITA TERBARU + SIDEBAR POLLING & NEWSLETTER -->
+    <section class="feed-layout">
+      <div class="feed-main">
+        <div class="section-header feed-header">
+          <div>
+            <span class="section-kicker">PILIHAN REDAKSI</span>
+            <h2 class="section-title" id="feed-title">Berita Terbaru &amp; Mendalam</h2>
+          </div>
+          <div class="sort-controls">
+            <label for="sort-select" class="sr-only">Urutkan berita</label>
+            <select id="sort-select" class="sort-select">
+              <option value="terbaru">Urutkan: Terbaru</option>
+              <option value="populer">Urutkan: Terpopuler</option>
+              <option value="singkat">Urutkan: Baca Cepat</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- NEWS CARDS GRID (termasuk Native Sponsored Ad di tengah grid) -->
+        <div class="news-grid" id="news-grid"></div>
+      </div>
+
+      <!-- SIDEBAR BAWAH: LIVE POLL + NEWSLETTER + INFO IKLAN -->
+      <aside class="feed-sidebar">
+        <!-- LIVE POLLING PEMBACA -->
+        <div class="sidebar-card poll-card">
+          <div class="card-head">
+            <h3>📊 Suara Pembaca</h3>
+            <span class="card-sub" id="poll-total-votes">1.200 suara</span>
+          </div>
+          <p class="poll-question" id="poll-question"></p>
+          <div class="poll-options" id="poll-options"></div>
+          <p class="poll-footnote" id="poll-footnote">Pilih salah satu opsi untuk melihat hasil langsung.</p>
+        </div>
+
+        <!-- NEWSLETTER CARD -->
+        <div class="sidebar-card newsletter-card">
+          <span class="newsletter-tag">GRATIS TIAP PAGI</span>
+          <h3>Buletin "Kopi &amp; Berita"</h3>
+          <p>Ringkasan 5 berita paling penting dan analisis pasar langsung ke email Anda pukul 06.30 WIB.</p>
+          <form id="sidebar-newsletter-form" class="newsletter-form">
+            <input type="email" id="sidebar-newsletter-email" placeholder="nama@email.com" required />
+            <button type="submit" class="btn-primary-full">Langganan Sekarang</button>
+          </form>
+          <p id="sidebar-newsletter-msg" class="form-feedback hidden"></p>
+        </div>
+
+        <!-- ADVERTISE WITH US CTA -->
+        <div class="sidebar-card mediakit-promo">
+          <h4>Ingin Brand Anda Tampil di Sini?</h4>
+          <p>Jangkau 2,4 juta pembaca muda &amp; profesional Indonesia setiap bulan melalui format Billboard, MPU, dan Advertorial.</p>
+          <button id="btn-sidebar-mediakit" class="btn-outline-full" type="button">Lihat Rate Card &amp; Pasang Iklan</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-logo footer-logo">
+          <span class="brand-mark">B</span>
+          <span class="brand-name">bidikmedia<span class="brand-dot">.com</span></span>
+        </div>
+        <p class="footer-about">
+          Portal berita digital independen yang menyajikan liputan mendalam, jurnalisme data, teknologi, ekonomi kreatif, dan gaya hidup urban Indonesia.
+        </p>
+        <div class="footer-socials">
+          <a href="#x" class="social-pill" aria-label="X / Twitter">𝕏</a>
+          <a href="#ig" class="social-pill" aria-label="Instagram">IG</a>
+          <a href="#yt" class="social-pill" aria-label="YouTube">YT</a>
+          <a href="#tt" class="social-pill" aria-label="TikTok">TT</a>
+        </div>
+      </div>
+
+      <div>
+        <h5>Rubrik Utama</h5>
+        <ul class="footer-links" id="footer-rubrik"></ul>
+      </div>
+
+      <div>
+        <h5>Tentang BidikMedia</h5>
+        <ul class="footer-links">
+          <li><a href="#redaksi" data-info="Redaksi &amp; Dewan Etik">Susunan Redaksi</a></li>
+          <li><a href="#siber" data-info="Pedoman Media Siber">Pedoman Media Siber</a></li>
+          <li><a href="#etik" data-info="Kode Etik Jurnalistik">Kode Etik Jurnalistik</a></li>
+          <li><a href="#privasi" data-info="Kebijakan Privasi">Kebijakan Privasi</a></li>
+          <li><a href="#karir" data-info="Karir di BidikMedia">Karir &amp; Magang</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h5>Layanan Komersial</h5>
+        <ul class="footer-links">
+          <li><button type="button" class="footer-link-btn" id="footer-mediakit">Pasang Iklan / Media Kit</button></li>
+          <li><button type="button" class="footer-link-btn" id="footer-pro">Langganan BidikMedia Pro</button></li>
+          <li><button type="button" class="footer-link-btn" id="footer-newsletter">Buletin Pagi</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 PT BidikMedia Digital Nusantara. Seluruh hak cipta dilindungi.</span>
+      <span>Terverifikasi Dewan Pers • Versi Portal Kekinian 2.0</span>
+    </div>
+  </footer>
+
+  <!-- SLOT IKLAN #4: STICKY BOTTOM ANCHOR AD -->
+  <div class="sticky-anchor-ad" id="slot-sticky-bottom">
+    <div class="container sticky-ad-inner">
+      <div class="sticky-ad-left">
+        <span class="ad-label">IKLAN</span>
+        <span class="sticky-ad-text" id="ad-sticky-text">Diskon Paket Langganan BidikMedia Pro + E-Paper Eksklusif 50% — Hanya Rp19.000/bulan!</span>
+      </div>
+      <div class="sticky-ad-actions">
+        <button class="ad-cta-sm" id="ad-sticky-cta" type="button">Aktifkan Promo</button>
+        <button class="ad-close-icon" data-close-ad="slot-sticky-bottom" type="button" aria-label="Tutup iklan bawah">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACA ARTIKEL LENGKAP + IN-ARTICLE AD + KOMENTAR -->
+  <div class="modal-backdrop hidden" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
+    <div class="modal-article-shell">
+      <div class="modal-topbar">
+        <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Nasional</div>
+        <div class="modal-tools">
+          <button type="button" class="tool-btn" id="font-dec" title="Perkecil Teks">A-</button>
+          <button type="button" class="tool-btn" id="font-inc" title="Perbesar Teks">A+</button>
+          <button type="button" class="tool-btn" id="modal-bookmark-btn" title="Simpan Artikel">🔖 Simpan</button>
+          <button type="button" class="tool-close" id="close-article-modal" aria-label="Tutup Artikel">✕</button>
+        </div>
+      </div>
+
+      <article class="article-reader" id="article-reader-body"></article>
+    </div>
+  </div>
+
+  <!-- MODAL: PROMO / LANDING IKLAN & PASANG IKLAN (MEDIA KIT) -->
+  <div class="modal-backdrop hidden" id="generic-modal" role="dialog" aria-modal="true">
+    <div class="modal-card-shell">
+      <div class="modal-card-head">
+        <h3 id="generic-modal-title">Judul Modal</h3>
+        <button type="button" class="tool-close" id="close-generic-modal" aria-label="Tutup Modal">✕</button>
+      </div>
+      <div class="modal-card-body" id="generic-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- DRAWER: ARTIKEL TERSIMPAN -->
+  <div class="drawer-backdrop hidden" id="saved-drawer-backdrop">
+    <aside class="saved-drawer" aria-label="Daftar Artikel Tersimpan">
+      <div class="drawer-head">
+        <h3>🔖 Artikel Tersimpan</h3>
+        <button type="button" class="tool-close" id="close-saved-drawer">✕</button>
+      </div>
+      <div class="drawer-body" id="saved-drawer-list"></div>
+    </aside>
+  </div>
+
+  <!-- COOKIE CONSENT BANNER -->
+  <div class="cookie-banner hidden" id="cookie-banner">
+    <div class="cookie-content">
+      <p><strong>Privasi &amp; Cookie:</strong> bidikmedia.com menggunakan cookie untuk personalisasi berita dan menayangkan iklan yang relevan.</p>
+      <div class="cookie-actions">
+        <button type="button" class="btn-ghost-sm" id="cookie-settings">Pengaturan</button>
+        <button type="button" class="btn-primary-sm" id="cookie-accept">Setuju &amp; Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

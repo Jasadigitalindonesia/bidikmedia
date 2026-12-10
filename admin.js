@@ -1,0 +1,525 @@
+(function () {
+  'use strict';
+
+  const DATA = window.BIDIKMEDIA_DATA;
+  const DEFAULT_SNAPSHOT = JSON.parse(
+    JSON.stringify({
+      articles: DATA.articles,
+      breakingNews: DATA.breakingNews,
+      ads: DATA.ads
+    })
+  );
+
+  const state = {
+    theme: localStorage.getItem('nk_theme') || 'light',
+    comments: JSON.parse(localStorage.getItem('nk_comments') || JSON.stringify(DATA.initialComments))
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+
+  function showToast(msg) {
+    const container = $('#toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    $('#theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    $('#theme-text').textContent = state.theme === 'dark' ? 'Terang' : 'Gelap';
+    localStorage.setItem('nk_theme', state.theme);
+  }
+
+  function loadPersistedContent() {
+    try {
+      const savedArticles = localStorage.getItem('bm_articles');
+      if (savedArticles) {
+        const parsed = JSON.parse(savedArticles);
+        if (Array.isArray(parsed) && parsed.length > 0) DATA.articles = parsed;
+      }
+      const savedBreaking = localStorage.getItem('bm_breaking');
+      if (savedBreaking) {
+        const parsedB = JSON.parse(savedBreaking);
+        if (Array.isArray(parsedB) && parsedB.length > 0) DATA.breakingNews = parsedB;
+      }
+      const savedAds = localStorage.getItem('bm_ads');
+      if (savedAds) {
+        const parsedAds = JSON.parse(savedAds);
+        if (parsedAds && parsedAds.topLeaderboard) {
+          DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...parsedAds.topLeaderboard };
+        }
+        if (parsedAds && parsedAds.midBanner) {
+          DATA.ads.midBanner = { ...DATA.ads.midBanner, ...parsedAds.midBanner };
+        }
+        if (parsedAds && parsedAds.stickyBottom) {
+          DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...parsedAds.stickyBottom };
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function pushStateToServer() {
+    if (window.location.protocol === 'file:') return;
+    try {
+      await fetch('/api/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          articles: DATA.articles,
+          breakingNews: DATA.breakingNews,
+          ads: {
+            topLeaderboard: DATA.ads.topLeaderboard,
+            midBanner: DATA.ads.midBanner,
+            stickyBottom: DATA.ads.stickyBottom
+          }
+        })
+      });
+    } catch (_) {}
+  }
+
+  async function syncFromServerApi() {
+    if (window.location.protocol === 'file:') return;
+    try {
+      const res = await fetch('/api/state', { cache: 'no-store' });
+      if (!res.ok) return;
+      const remote = await res.json();
+      if (Array.isArray(remote.articles) && remote.articles.length > 0) {
+        DATA.articles = remote.articles;
+        localStorage.setItem('bm_articles', JSON.stringify(remote.articles));
+      }
+      if (Array.isArray(remote.breakingNews) && remote.breakingNews.length > 0) {
+        DATA.breakingNews = remote.breakingNews;
+        localStorage.setItem('bm_breaking', JSON.stringify(remote.breakingNews));
+      }
+      if (remote.ads) {
+        if (remote.ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...remote.ads.topLeaderboard };
+        if (remote.ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...remote.ads.midBanner };
+        if (remote.ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...remote.ads.stickyBottom };
+        localStorage.setItem('bm_ads', JSON.stringify(remote.ads));
+      }
+      updateBadges();
+      renderManageList();
+      fillAdsForm();
+    } catch (_) {}
+  }
+
+  function saveStateAll() {
+    localStorage.setItem('bm_articles', JSON.stringify(DATA.articles));
+    localStorage.setItem('bm_breaking', JSON.stringify(DATA.breakingNews));
+    localStorage.setItem(
+      'bm_ads',
+      JSON.stringify({
+        topLeaderboard: DATA.ads.topLeaderboard,
+        midBanner: DATA.ads.midBanner,
+        stickyBottom: DATA.ads.stickyBottom
+      })
+    );
+    pushStateToServer();
+    updateBadges();
+  }
+
+  function updateBadges() {
+    $('#admin-article-count').textContent = String(DATA.articles.length);
+    const totalComments = Object.values(state.comments).reduce((acc, arr) => acc + arr.length, 0);
+    $('#admin-comment-count').textContent = String(totalComments);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === tabName);
+    });
+    document.querySelectorAll('.admin-panel').forEach((panel) => panel.classList.add('hidden'));
+    const target = $(`#admin-tab-${tabName}`);
+    if (target) target.classList.remove('hidden');
+
+    if (tabName === 'manage') renderManageList();
+    if (tabName === 'ads') fillAdsForm();
+    if (tabName === 'comments') renderCommentsModerator();
+  }
+
+  function renderManageList() {
+    updateBadges();
+    const totalViews = DATA.articles.reduce((acc, a) => acc + (a.views || 0), 0);
+    const totalComments = Object.values(state.comments).reduce((acc, arr) => acc + arr.length, 0);
+    const bookmarks = JSON.parse(localStorage.getItem('nk_bookmarks') || '[]');
+
+    $('#admin-stats-grid').innerHTML = `
+      <div class="admin-stat-card"><span>Total Berita</span><strong>${DATA.articles.length}</strong></div>
+      <div class="admin-stat-card"><span>Total Pembaca</span><strong>${(totalViews / 1000).toFixed(1)}rb</strong></div>
+      <div class="admin-stat-card"><span>Total Komentar</span><strong>${totalComments}</strong></div>
+      <div class="admin-stat-card"><span>Berita Tersimpan</span><strong>${bookmarks.length}</strong></div>
+    `;
+
+    const q = ($('#admin-manage-search').value || '').trim().toLowerCase();
+    const filtered = DATA.articles.filter(
+      (a) =>
+        !q ||
+        a.title.toLowerCase().includes(q) ||
+        a.categoryLabel.toLowerCase().includes(q) ||
+        a.author.name.toLowerCase().includes(q)
+    );
+
+    $('#admin-article-list').innerHTML =
+      filtered.length === 0
+        ? '<p style="color:var(--text-soft);text-align:center;padding:24px;">Tidak ada berita yang cocok.</p>'
+        : filtered
+            .map(
+              (a) => `
+            <div class="admin-article-row">
+              <div class="admin-row-info">
+                <div class="admin-row-title">${escapeHtml(a.title)}</div>
+                <div class="admin-row-meta">
+                  ${escapeHtml(a.categoryLabel)} • ${escapeHtml(a.author.name)} • ${escapeHtml(a.publishedAt)}
+                  ${a.featured ? ' • <strong>[Utama]</strong>' : ''}
+                  ${a.isOpinion ? ' • <strong>[Opini]</strong>' : ''}
+                </div>
+              </div>
+              <div class="admin-row-actions">
+                <button type="button" class="btn-ghost-sm" data-admin-edit="${escapeHtml(a.id)}">Edit</button>
+                <button type="button" class="btn-danger-sm" data-admin-delete="${escapeHtml(a.id)}">Hapus</button>
+              </div>
+            </div>
+          `
+            )
+            .join('');
+  }
+
+  function renderCommentsModerator() {
+    updateBadges();
+    const rows = [];
+    Object.keys(state.comments).forEach((articleId) => {
+      const art = DATA.articles.find((a) => a.id === articleId);
+      const artTitle = art ? art.title : articleId;
+      (state.comments[articleId] || []).forEach((c) => {
+        rows.push({ articleId, artTitle, ...c });
+      });
+    });
+
+    $('#admin-comments-list').innerHTML =
+      rows.length === 0
+        ? '<p style="color:var(--text-soft);text-align:center;padding:24px;">Belum ada komentar pembaca.</p>'
+        : rows
+            .map(
+              (c) => `
+            <div class="comment-admin-card">
+              <div>
+                <div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:4px;">${escapeHtml(c.artTitle)}</div>
+                <div style="font-size:13.5px;font-weight:700;">${escapeHtml(c.author)} <span style="font-weight:400;color:var(--text-soft);">• ${escapeHtml(c.time)}</span></div>
+                <div style="font-size:13.5px;margin-top:4px;color:var(--text-muted);">${escapeHtml(c.text)}</div>
+              </div>
+              <button type="button" class="btn-danger-sm" data-del-comment="${escapeHtml(c.articleId)}::${escapeHtml(c.id)}">Hapus</button>
+            </div>
+          `
+            )
+            .join('');
+  }
+
+  function resetComposeForm() {
+    $('#admin-edit-id').value = '';
+    $('#admin-post-form').reset();
+    const defaultImg = $('#post-image-preset').value;
+    $('#post-image-url').value = defaultImg;
+    $('#post-image-preview').src = defaultImg;
+    $('#compose-heading').textContent = 'Tulis & Publikasikan Berita Baru';
+    $('#admin-submit-btn').textContent = '🚀 Publikasikan Berita';
+    $('#admin-cancel-edit').classList.add('hidden');
+  }
+
+  function fillAdsForm() {
+    $('#ad-edit-top-brand').value = DATA.ads.topLeaderboard.advertiser;
+    $('#ad-edit-top-code').value = DATA.ads.topLeaderboard.promoCode;
+    $('#ad-edit-top-title').value = DATA.ads.topLeaderboard.title;
+    $('#ad-edit-top-desc').value = DATA.ads.topLeaderboard.desc;
+    $('#ad-edit-top-cta').value = DATA.ads.topLeaderboard.cta;
+    $('#ad-edit-mid-title').value = DATA.ads.midBanner.title;
+    $('#ad-edit-mid-desc').value = DATA.ads.midBanner.desc;
+    $('#ad-edit-sticky-text').value = DATA.ads.stickyBottom.text;
+  }
+
+  function init() {
+    loadPersistedContent();
+    applyTheme();
+    updateBadges();
+
+    $('#post-category').innerHTML = DATA.categories
+      .filter((c) => c.id !== 'semua')
+      .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
+      .join('');
+
+    $('#btn-theme-toggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    });
+
+    document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-admin-tab')));
+    });
+
+    $('#btn-go-compose').addEventListener('click', () => {
+      resetComposeForm();
+      switchTab('compose');
+    });
+
+    $('#post-image-preset').addEventListener('change', (e) => {
+      $('#post-image-url').value = e.target.value;
+      $('#post-image-preview').src = e.target.value;
+    });
+
+    $('#post-image-url').addEventListener('input', (e) => {
+      if (e.target.value.trim()) $('#post-image-preview').src = e.target.value.trim();
+    });
+
+    $('#post-image-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          $('#post-image-url').value = reader.result;
+          $('#post-image-preview').src = reader.result;
+          showToast('Gambar lokal berhasil dimuat!');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('#admin-cancel-edit').addEventListener('click', resetComposeForm);
+    $('#admin-reset-form').addEventListener('click', () => setTimeout(resetComposeForm, 0));
+
+    $('#admin-post-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = $('#admin-edit-id').value.trim();
+      const title = $('#post-title').value.trim();
+      const subtitle = $('#post-subtitle').value.trim();
+      const category = $('#post-category').value;
+      const catObj = DATA.categories.find((c) => c.id === category) || { name: 'Nasional', color: '#e11d48' };
+      const readTime = Math.max(1, Number($('#post-readtime').value) || 4);
+      const authorName = $('#post-author').value.trim() || 'Redaksi BidikMedia';
+      const authorRole = $('#post-role').value.trim() || 'Jurnalis';
+      const image = $('#post-image-url').value.trim() || 'assets/images/news-ai-tech.svg';
+      const imageCaption =
+        $('#post-image-caption').value.trim() || `Ilustrasi ${title}. (Foto: Dok. BidikMedia)`;
+      const summaryLines = $('#post-summary-points')
+        .value.split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const bodyParas = $('#post-body')
+        .value.split(/\n\s*\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const quote =
+        $('#post-quote').value.trim() ||
+        'Informasi akurat dan berimbang menjadi pegangan utama masyarakat di era digital.';
+      const tags = $('#post-tags')
+        .value.split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const isFeatured = $('#post-featured').checked;
+      const isBreaking = $('#post-breaking').checked;
+      const isOpinion = $('#post-opinion').checked || category === 'opini';
+
+      if (!title || !subtitle || bodyParas.length === 0) {
+        showToast('Lengkapi judul, ringkasan, dan isi berita.');
+        return;
+      }
+
+      const initials = authorName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0] || '')
+        .join('')
+        .toUpperCase();
+
+      const nowStr =
+        new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(new Date()) + ' WIB';
+
+      if (isFeatured) {
+        DATA.articles.forEach((a) => {
+          a.featured = false;
+        });
+      }
+
+      const existingArticle = editId ? DATA.articles.find((a) => a.id === editId) : null;
+      const newId =
+        editId ||
+        title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 48) +
+          '-' +
+          Date.now().toString().slice(-4);
+
+      const articleObj = {
+        id: newId,
+        title,
+        subtitle,
+        category,
+        categoryLabel: catObj.name,
+        author: {
+          name: authorName,
+          role: authorRole,
+          initials: initials || 'BM',
+          color: catObj.color || '#e11d48'
+        },
+        publishedAt: existingArticle ? existingArticle.publishedAt : nowStr,
+        readTime,
+        views: existingArticle ? existingArticle.views : 1,
+        featured: isFeatured,
+        isOpinion,
+        image,
+        imageCaption,
+        tags: tags.length > 0 ? tags : [catObj.name, 'BidikMedia'],
+        summaryPoints:
+          summaryLines.length > 0
+            ? summaryLines
+            : [subtitle, `Liputan mendalam kategori ${catObj.name} oleh ${authorName}.`],
+        body: bodyParas,
+        quote
+      };
+
+      if (editId) {
+        const idx = DATA.articles.findIndex((a) => a.id === editId);
+        if (idx !== -1) DATA.articles[idx] = articleObj;
+      } else {
+        DATA.articles.unshift(articleObj);
+      }
+
+      if (isBreaking) {
+        const existingIdx = DATA.breakingNews.findIndex((b) => b.id === newId);
+        const breakingItem = { id: newId, badge: catObj.name.toUpperCase(), text: title };
+        if (existingIdx !== -1) DATA.breakingNews[existingIdx] = breakingItem;
+        else DATA.breakingNews.unshift(breakingItem);
+      }
+
+      saveStateAll();
+      resetComposeForm();
+      showToast(editId ? 'Berita berhasil diperbarui di portal!' : 'Berita baru berhasil dipublikasikan ke portal!');
+    });
+
+    $('#admin-manage-search').addEventListener('input', renderManageList);
+
+    $('#admin-article-list').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-admin-edit]');
+      if (editBtn) {
+        const id = editBtn.getAttribute('data-admin-edit');
+        const art = DATA.articles.find((a) => a.id === id);
+        if (!art) return;
+        $('#admin-edit-id').value = art.id;
+        $('#post-title').value = art.title;
+        $('#post-subtitle').value = art.subtitle;
+        $('#post-category').value = art.category;
+        $('#post-readtime').value = art.readTime;
+        $('#post-author').value = art.author.name;
+        $('#post-role').value = art.author.role;
+        $('#post-image-url').value = art.image;
+        $('#post-image-preview').src = art.image;
+        $('#post-image-caption').value = art.imageCaption || '';
+        $('#post-summary-points').value = (art.summaryPoints || []).join('\n');
+        $('#post-body').value = (art.body || []).join('\n\n');
+        $('#post-quote').value = art.quote || '';
+        $('#post-tags').value = (art.tags || []).join(', ');
+        $('#post-featured').checked = Boolean(art.featured);
+        $('#post-opinion').checked = Boolean(art.isOpinion);
+        $('#post-breaking').checked = DATA.breakingNews.some((b) => b.id === art.id);
+        $('#compose-heading').textContent = 'Edit Berita';
+        $('#admin-submit-btn').textContent = '💾 Simpan Perubahan';
+        $('#admin-cancel-edit').classList.remove('hidden');
+        switchTab('compose');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-admin-delete]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-admin-delete');
+        if (DATA.articles.length <= 1) {
+          showToast('Minimal harus ada 1 berita di portal.');
+          return;
+        }
+        DATA.articles = DATA.articles.filter((a) => a.id !== id);
+        DATA.breakingNews = DATA.breakingNews.filter((b) => b.id !== id);
+        if (!DATA.articles.some((a) => a.featured)) DATA.articles[0].featured = true;
+        saveStateAll();
+        renderManageList();
+        showToast('Berita berhasil dihapus.');
+      }
+    });
+
+    $('#admin-comments-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-comment]');
+      if (!btn) return;
+      const [articleId, commentId] = btn.getAttribute('data-del-comment').split('::');
+      if (state.comments[articleId]) {
+        state.comments[articleId] = state.comments[articleId].filter((c) => c.id !== commentId);
+        localStorage.setItem('nk_comments', JSON.stringify(state.comments));
+        renderCommentsModerator();
+        showToast('Komentar dihapus.');
+      }
+    });
+
+    $('#btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(DATA.articles, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bidikmedia-articles.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File JSON berita berhasil diunduh!');
+    });
+
+    $('#btn-reset-all-data').addEventListener('click', () => {
+      localStorage.removeItem('bm_articles');
+      localStorage.removeItem('bm_breaking');
+      localStorage.removeItem('bm_ads');
+      DATA.articles = JSON.parse(JSON.stringify(DEFAULT_SNAPSHOT.articles));
+      DATA.breakingNews = JSON.parse(JSON.stringify(DEFAULT_SNAPSHOT.breakingNews));
+      DATA.ads = JSON.parse(JSON.stringify(DEFAULT_SNAPSHOT.ads));
+      if (window.location.protocol !== 'file:') {
+        fetch('/api/state', { method: 'DELETE' }).catch(() => {});
+      }
+      renderManageList();
+      fillAdsForm();
+      showToast('Semua berita & iklan dikembalikan ke data awal!');
+    });
+
+    $('#admin-ads-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      DATA.ads.topLeaderboard.advertiser = $('#ad-edit-top-brand').value.trim();
+      DATA.ads.topLeaderboard.promoCode = $('#ad-edit-top-code').value.trim();
+      DATA.ads.topLeaderboard.title = $('#ad-edit-top-title').value.trim();
+      DATA.ads.topLeaderboard.desc = $('#ad-edit-top-desc').value.trim();
+      DATA.ads.topLeaderboard.cta = $('#ad-edit-top-cta').value.trim();
+      DATA.ads.midBanner.title = $('#ad-edit-mid-title').value.trim();
+      DATA.ads.midBanner.desc = $('#ad-edit-mid-desc').value.trim();
+      DATA.ads.stickyBottom.text = $('#ad-edit-sticky-text').value.trim();
+      saveStateAll();
+      showToast('Pengaturan iklan berhasil disimpan & disinkronkan ke portal!');
+    });
+
+    syncFromServerApi();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+

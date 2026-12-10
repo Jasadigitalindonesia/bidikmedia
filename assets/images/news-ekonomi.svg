@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="econBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="55%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#econBg)"/>
+  <circle cx="940" cy="140" r="240" fill="#10b981" opacity="0.18"/>
+  <circle cx="240" cy="540" r="210" fill="#34d399" opacity="0.14"/>
+
+  <!-- Rising Financial Chart -->
+  <path d="M 80 510 L 240 460 L 380 480 L 540 350 L 700 375 L 880 215 L 1090 135 L 1090 590 L 80 590 Z" fill="#10b981" opacity="0.22"/>
+  <polyline points="80,510 240,460 380,480 540,350 700,375 880,215 1090,135" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Smartphone QR Payment Card -->
+  <g transform="translate(430, 125)">
+    <rect x="0" y="0" width="340" height="440" rx="34" fill="#0f172a" stroke="#6ee7b7" stroke-width="4"/>
+    <rect x="22" y="28" width="296" height="384" rx="22" fill="#f8fafc"/>
+    <rect x="125" y="12" width="90" height="8" rx="4" fill="#334155"/>
+    <!-- QR Pattern -->
+    <g transform="translate(82, 85)" fill="#0f172a">
+      <rect x="0" y="0" width="52" height="52" rx="8" fill="none" stroke="#0f172a" stroke-width="8"/>
+      <rect x="15" y="15" width="22" height="22" rx="3" fill="#059669"/>
+      <rect x="124" y="0" width="52" height="52" rx="8" fill="none" stroke="#0f172a" stroke-width="8"/>
+      <rect x="139" y="15" width="22" height="22" rx="3" fill="#059669"/>
+      <rect x="0" y="124" width="52" height="52" rx="8" fill="none" stroke="#0f172a" stroke-width="8"/>
+      <rect x="15" y="139" width="22" height="22" rx="3" fill="#059669"/>
+      <rect x="72" y="12" width="16" height="16" rx="2"/><rect x="96" y="12" width="16" height="16" rx="2"/>
+      <rect x="72" y="38" width="36" height="14" rx="2"/>
+      <rect x="16" y="74" width="26" height="16" rx="2"/><rect x="56" y="74" width="44" height="18" rx="3" fill="#059669"/>
+      <rect x="114" y="74" width="24" height="18" rx="2"/><rect x="148" y="74" width="28" height="28" rx="3"/>
+      <rect x="72" y="108" width="20" height="20" rx="2"/><rect x="104" y="114" width="28" height="20" rx="2"/>
+      <rect x="72" y="146" width="46" height="22" rx="3" fill="#059669"/><rect x="132" y="142" width="44" height="28" rx="3"/>
+    </g>
+    <!-- Payment Success Pill -->
+    <rect x="52" y="302" width="236" height="62" rx="14" fill="#d1fae5"/>
+    <circle cx="86" cy="333" r="16" fill="#059669"/>
+    <polyline points="78,333 84,339 95,326" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="114" y="320" width="142" height="10" rx="5" fill="#065f46"/>
+    <rect x="114" y="338" width="96" height="8" rx="4" fill="#059669"/>
+  </g>
+</svg>
+
