@@ -24,6 +24,9 @@
         if (parsedAds && parsedAds.midBanner) {
           DATA.ads.midBanner = { ...DATA.ads.midBanner, ...parsedAds.midBanner };
         }
+        if (parsedAds && Array.isArray(parsedAds.sidebarMpu) && parsedAds.sidebarMpu.length > 0) {
+          DATA.ads.sidebarMpu = parsedAds.sidebarMpu;
+        }
         if (parsedAds && parsedAds.stickyBottom) {
           DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...parsedAds.stickyBottom };
         }
@@ -46,10 +49,14 @@
     if ($('#ad-top-desc')) $('#ad-top-desc').textContent = top.desc;
     if ($('#ad-top-cta')) $('#ad-top-cta').textContent = `${top.cta} →`;
     if ($('#ad-top-code')) $('#ad-top-code').textContent = top.promoCode;
+    if ($('#ad-top-img') && top.image) $('#ad-top-img').src = top.image;
 
     if ($('#ad-mid-title')) $('#ad-mid-title').textContent = mid.title;
     if ($('#ad-mid-desc')) $('#ad-mid-desc').textContent = mid.desc;
+    if ($('#ad-mid-img') && mid.image) $('#ad-mid-img').src = mid.image;
     if ($('#ad-sticky-text')) $('#ad-sticky-text').textContent = sticky.text;
+    if ($('#ad-sticky-img') && sticky.image) $('#ad-sticky-img').src = sticky.image;
+    renderMpuAd();
   }
 
   const state = {
@@ -446,6 +453,7 @@
     $('#ad-mpu-desc').textContent = ad.desc;
     $('#ad-mpu-cta').textContent = ad.cta;
     $('#ad-mpu-advertiser').textContent = `oleh ${ad.advertiser}`;
+    if ($('#ad-mpu-img')) $('#ad-mpu-img').src = ad.image || 'assets/images/news-ai-tech.svg';
   }
 
   function openAdPromoModal(adKey) {
@@ -1087,6 +1095,7 @@
         },
         onAds: (ads) => {
           if (ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...ads.topLeaderboard };
+          if (Array.isArray(ads.sidebarMpu) && ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = ads.sidebarMpu;
           if (ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...ads.midBanner };
           if (ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...ads.stickyBottom };
           localStorage.setItem('bm_ads', JSON.stringify(ads));
@@ -1135,7 +1144,8 @@
       }
       if (remote.ads) {
         if (remote.ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...remote.ads.topLeaderboard };
-        if (remote.ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...remote.ads.midBanner };
+        if (Array.isArray(remote.ads.sidebarMpu) && remote.ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = remote.ads.sidebarMpu;
+        if (remote.ads.midBanner) DATA.ads.midBanner = { ...remote.ads.midBanner, ...remote.ads.midBanner };
         if (remote.ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...remote.ads.stickyBottom };
         localStorage.setItem('bm_ads', JSON.stringify(remote.ads));
         changed = true;

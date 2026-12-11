@@ -533,42 +533,134 @@
             <h4>1. Top Leaderboard Billboard (970×110)</h4>
             <div class="admin-form-grid">
               <div class="form-field">
-                <label for="ad-edit-top-brand">Nama Pengiklan</label>
+                <label for="ad-edit-top-brand">Nama Pengiklan *</label>
                 <input type="text" id="ad-edit-top-brand" required />
               </div>
               <div class="form-field">
-                <label for="ad-edit-top-code">Kode Promo</label>
+                <label for="ad-edit-top-code">Kode Promo *</label>
                 <input type="text" id="ad-edit-top-code" required />
               </div>
               <div class="form-field span-2">
-                <label for="ad-edit-top-title">Judul Iklan Utama</label>
+                <label for="ad-edit-top-title">Judul Iklan Utama *</label>
                 <input type="text" id="ad-edit-top-title" required />
               </div>
               <div class="form-field">
-                <label for="ad-edit-top-desc">Deskripsi Singkat</label>
+                <label for="ad-edit-top-desc">Deskripsi Singkat *</label>
                 <input type="text" id="ad-edit-top-desc" required />
               </div>
               <div class="form-field">
-                <label for="ad-edit-top-cta">Teks Tombol CTA</label>
+                <label for="ad-edit-top-cta">Teks Tombol CTA *</label>
                 <input type="text" id="ad-edit-top-cta" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-top-file">Upload Foto Banner Iklan *</label>
+                <input type="file" id="ad-edit-top-file" accept="image/*" />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-top-img">URL / Path Foto Iklan (Wajib) *</label>
+                <input type="text" id="ad-edit-top-img" placeholder="assets/images/... atau https://..." required />
+              </div>
+              <div class="form-field span-2">
+                <div class="admin-preview-box">
+                  <img id="ad-edit-top-preview" src="assets/images/news-ekonomi.svg" alt="Pratinjau Iklan Leaderboard" />
+                  <small style="color:var(--text-soft);">Pratinjau Foto Iklan Top Leaderboard (wajib terisi)</small>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="admin-ad-box">
-            <h4>2. Mid-Page Wide Billboard &amp; Sticky Anchor</h4>
+            <h4>2. Iklan Sidebar MPU (300×350)</h4>
+            <div class="admin-form-grid">
+              <div class="form-field">
+                <label for="ad-edit-mpu-brand">Nama Pengiklan *</label>
+                <input type="text" id="ad-edit-mpu-brand" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-mpu-kicker">Label Kicker *</label>
+                <input type="text" id="ad-edit-mpu-kicker" required />
+              </div>
+              <div class="form-field span-2">
+                <label for="ad-edit-mpu-title">Judul Iklan MPU *</label>
+                <input type="text" id="ad-edit-mpu-title" required />
+              </div>
+              <div class="form-field span-2">
+                <label for="ad-edit-mpu-desc">Deskripsi Iklan MPU *</label>
+                <input type="text" id="ad-edit-mpu-desc" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-mpu-cta">Teks Tombol CTA *</label>
+                <input type="text" id="ad-edit-mpu-cta" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-mpu-code">Kode Promo *</label>
+                <input type="text" id="ad-edit-mpu-code" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-mpu-file">Upload Foto Iklan MPU *</label>
+                <input type="file" id="ad-edit-mpu-file" accept="image/*" />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-mpu-img">URL / Path Foto MPU (Wajib) *</label>
+                <input type="text" id="ad-edit-mpu-img" placeholder="assets/images/... atau https://..." required />
+              </div>
+              <div class="form-field span-2">
+                <div class="admin-preview-box">
+                  <img id="ad-edit-mpu-preview" src="assets/images/news-ai-tech.svg" alt="Pratinjau Iklan MPU" />
+                  <small style="color:var(--text-soft);">Pratinjau Foto Iklan Sidebar MPU (wajib terisi)</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-ad-box">
+            <h4>3. Mid-Page Wide Billboard</h4>
             <div class="admin-form-grid">
               <div class="form-field span-2">
-                <label for="ad-edit-mid-title">Judul Banner Tengah</label>
+                <label for="ad-edit-mid-title">Judul Banner Tengah *</label>
                 <input type="text" id="ad-edit-mid-title" required />
               </div>
               <div class="form-field span-2">
-                <label for="ad-edit-mid-desc">Deskripsi Banner Tengah</label>
+                <label for="ad-edit-mid-desc">Deskripsi Banner Tengah *</label>
                 <input type="text" id="ad-edit-mid-desc" required />
               </div>
+              <div class="form-field">
+                <label for="ad-edit-mid-file">Upload Foto Banner Tengah *</label>
+                <input type="file" id="ad-edit-mid-file" accept="image/*" />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-mid-img">URL / Path Foto Banner (Wajib) *</label>
+                <input type="text" id="ad-edit-mid-img" placeholder="assets/images/... atau https://..." required />
+              </div>
               <div class="form-field span-2">
-                <label for="ad-edit-sticky-text">Teks Sticky Anchor Bawah</label>
+                <div class="admin-preview-box">
+                  <img id="ad-edit-mid-preview" src="assets/images/ad-ev-promo.svg" alt="Pratinjau Banner Tengah" />
+                  <small style="color:var(--text-soft);">Pratinjau Foto Banner Tengah (wajib terisi)</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-ad-box">
+            <h4>4. Sticky Anchor Bawah</h4>
+            <div class="admin-form-grid">
+              <div class="form-field span-2">
+                <label for="ad-edit-sticky-text">Teks Sticky Anchor Bawah *</label>
                 <input type="text" id="ad-edit-sticky-text" required />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-sticky-file">Upload Foto Thumbnail Sticky *</label>
+                <input type="file" id="ad-edit-sticky-file" accept="image/*" />
+              </div>
+              <div class="form-field">
+                <label for="ad-edit-sticky-img">URL / Path Foto Sticky (Wajib) *</label>
+                <input type="text" id="ad-edit-sticky-img" placeholder="assets/images/... atau https://..." required />
+              </div>
+              <div class="form-field span-2">
+                <div class="admin-preview-box">
+                  <img id="ad-edit-sticky-preview" src="assets/images/logo-icon.svg" alt="Pratinjau Sticky Ad" />
+                  <small style="color:var(--text-soft);">Pratinjau Foto Sticky Anchor Bawah (wajib terisi)</small>
+                </div>
               </div>
             </div>
           </div>

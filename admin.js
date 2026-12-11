@@ -94,11 +94,23 @@
         if (parsedAds && parsedAds.midBanner) {
           DATA.ads.midBanner = { ...DATA.ads.midBanner, ...parsedAds.midBanner };
         }
+        if (parsedAds && Array.isArray(parsedAds.sidebarMpu) && parsedAds.sidebarMpu.length > 0) {
+          DATA.ads.sidebarMpu = parsedAds.sidebarMpu;
+        }
         if (parsedAds && parsedAds.stickyBottom) {
           DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...parsedAds.stickyBottom };
         }
       }
     } catch (_) {}
+  }
+
+  function getAdsPayload() {
+    return {
+      topLeaderboard: DATA.ads.topLeaderboard,
+      sidebarMpu: DATA.ads.sidebarMpu,
+      midBanner: DATA.ads.midBanner,
+      stickyBottom: DATA.ads.stickyBottom
+    };
   }
 
   async function pushStateToServer() {
@@ -110,11 +122,7 @@
         body: JSON.stringify({
           articles: DATA.articles,
           breakingNews: DATA.breakingNews,
-          ads: {
-            topLeaderboard: DATA.ads.topLeaderboard,
-            midBanner: DATA.ads.midBanner,
-            stickyBottom: DATA.ads.stickyBottom
-          }
+          ads: getAdsPayload()
         })
       });
     } catch (_) {}
@@ -136,6 +144,7 @@
       }
       if (remote.ads) {
         if (remote.ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...remote.ads.topLeaderboard };
+        if (Array.isArray(remote.ads.sidebarMpu) && remote.ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = remote.ads.sidebarMpu;
         if (remote.ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...remote.ads.midBanner };
         if (remote.ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...remote.ads.stickyBottom };
         localStorage.setItem('bm_ads', JSON.stringify(remote.ads));
@@ -149,24 +158,13 @@
   function saveStateAll() {
     localStorage.setItem('bm_articles', JSON.stringify(DATA.articles));
     localStorage.setItem('bm_breaking', JSON.stringify(DATA.breakingNews));
-    localStorage.setItem(
-      'bm_ads',
-      JSON.stringify({
-        topLeaderboard: DATA.ads.topLeaderboard,
-        midBanner: DATA.ads.midBanner,
-        stickyBottom: DATA.ads.stickyBottom
-      })
-    );
+    localStorage.setItem('bm_ads', JSON.stringify(getAdsPayload()));
     pushStateToServer();
     if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
       window.BIDIKMEDIA_FB.savePortalState({
         articles: DATA.articles,
         breakingNews: DATA.breakingNews,
-        ads: {
-          topLeaderboard: DATA.ads.topLeaderboard,
-          midBanner: DATA.ads.midBanner,
-          stickyBottom: DATA.ads.stickyBottom
-        }
+        ads: getAdsPayload()
       }).catch(() => {});
     }
     updateBadges();
@@ -231,6 +229,7 @@
       },
       onAds: (ads) => {
         if (ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...ads.topLeaderboard };
+        if (Array.isArray(ads.sidebarMpu) && ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = ads.sidebarMpu;
         if (ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...ads.midBanner };
         if (ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...ads.stickyBottom };
         localStorage.setItem('bm_ads', JSON.stringify(ads));
@@ -359,14 +358,92 @@
   }
 
   function fillAdsForm() {
-    $('#ad-edit-top-brand').value = DATA.ads.topLeaderboard.advertiser;
-    $('#ad-edit-top-code').value = DATA.ads.topLeaderboard.promoCode;
-    $('#ad-edit-top-title').value = DATA.ads.topLeaderboard.title;
-    $('#ad-edit-top-desc').value = DATA.ads.topLeaderboard.desc;
-    $('#ad-edit-top-cta').value = DATA.ads.topLeaderboard.cta;
-    $('#ad-edit-mid-title').value = DATA.ads.midBanner.title;
-    $('#ad-edit-mid-desc').value = DATA.ads.midBanner.desc;
-    $('#ad-edit-sticky-text').value = DATA.ads.stickyBottom.text;
+    const top = DATA.ads.topLeaderboard;
+    const mpu = DATA.ads.sidebarMpu[0] || {};
+    const mid = DATA.ads.midBanner;
+    const sticky = DATA.ads.stickyBottom;
+
+    $('#ad-edit-top-brand').value = top.advertiser || '';
+    $('#ad-edit-top-code').value = top.promoCode || '';
+    $('#ad-edit-top-title').value = top.title || '';
+    $('#ad-edit-top-desc').value = top.desc || '';
+    $('#ad-edit-top-cta').value = top.cta || '';
+    $('#ad-edit-top-img').value = top.image || 'assets/images/news-ekonomi.svg';
+    $('#ad-edit-top-preview').src = top.image || 'assets/images/news-ekonomi.svg';
+
+    $('#ad-edit-mpu-brand').value = mpu.advertiser || '';
+    $('#ad-edit-mpu-kicker').value = mpu.kicker || '';
+    $('#ad-edit-mpu-title').value = mpu.title || '';
+    $('#ad-edit-mpu-desc').value = mpu.desc || '';
+    $('#ad-edit-mpu-cta').value = mpu.cta || '';
+    $('#ad-edit-mpu-code').value = mpu.promoCode || '';
+    $('#ad-edit-mpu-img').value = mpu.image || 'assets/images/news-ai-tech.svg';
+    $('#ad-edit-mpu-preview').src = mpu.image || 'assets/images/news-ai-tech.svg';
+
+    $('#ad-edit-mid-title').value = mid.title || '';
+    $('#ad-edit-mid-desc').value = mid.desc || '';
+    $('#ad-edit-mid-img').value = mid.image || 'assets/images/ad-ev-promo.svg';
+    $('#ad-edit-mid-preview').src = mid.image || 'assets/images/ad-ev-promo.svg';
+
+    $('#ad-edit-sticky-text').value = sticky.text || '';
+    $('#ad-edit-sticky-img').value = sticky.image || 'assets/images/logo-icon.svg';
+    $('#ad-edit-sticky-preview').src = sticky.image || 'assets/images/logo-icon.svg';
+  }
+
+  function bindImageUploadField({ fileSel, urlSel, previewSel, presetSel }) {
+    const fileEl = $(fileSel);
+    const urlEl = $(urlSel);
+    const previewEl = $(previewSel);
+    const presetEl = presetSel ? $(presetSel) : null;
+
+    if (presetEl) {
+      presetEl.addEventListener('change', (e) => {
+        urlEl.value = e.target.value;
+        previewEl.src = e.target.value;
+      });
+    }
+
+    urlEl.addEventListener('input', (e) => {
+      if (e.target.value.trim()) previewEl.src = e.target.value.trim();
+    });
+
+    fileEl.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== 'string') return;
+        const rawUrl = reader.result;
+        if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+          urlEl.value = rawUrl;
+          previewEl.src = rawUrl;
+          showToast('Gambar berhasil dimuat!');
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 1200;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.82);
+            urlEl.value = compressed;
+            previewEl.src = compressed;
+            showToast('Gambar berhasil dikompres & dimuat!');
+          } catch (_) {
+            urlEl.value = rawUrl;
+            previewEl.src = rawUrl;
+            showToast('Gambar berhasil dimuat!');
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   function init() {
@@ -458,52 +535,31 @@
       switchTab('compose');
     });
 
-    $('#post-image-preset').addEventListener('change', (e) => {
-      $('#post-image-url').value = e.target.value;
-      $('#post-image-preview').src = e.target.value;
+    bindImageUploadField({
+      fileSel: '#post-image-file',
+      urlSel: '#post-image-url',
+      previewSel: '#post-image-preview',
+      presetSel: '#post-image-preset'
     });
-
-    $('#post-image-url').addEventListener('input', (e) => {
-      if (e.target.value.trim()) $('#post-image-preview').src = e.target.value.trim();
+    bindImageUploadField({
+      fileSel: '#ad-edit-top-file',
+      urlSel: '#ad-edit-top-img',
+      previewSel: '#ad-edit-top-preview'
     });
-
-    $('#post-image-file').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result !== 'string') return;
-        const rawUrl = reader.result;
-        // Kompres foto agar ringan di Firebase Realtime Database
-        if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
-          $('#post-image-url').value = rawUrl;
-          $('#post-image-preview').src = rawUrl;
-          showToast('Gambar lokal berhasil dimuat!');
-          return;
-        }
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const maxW = 1200;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const compressed = canvas.toDataURL('image/jpeg', 0.82);
-            $('#post-image-url').value = compressed;
-            $('#post-image-preview').src = compressed;
-            showToast('Gambar lokal berhasil dikompres & dimuat!');
-          } catch (_) {
-            $('#post-image-url').value = rawUrl;
-            $('#post-image-preview').src = rawUrl;
-            showToast('Gambar lokal berhasil dimuat!');
-          }
-        };
-        img.src = rawUrl;
-      };
-      reader.readAsDataURL(file);
+    bindImageUploadField({
+      fileSel: '#ad-edit-mpu-file',
+      urlSel: '#ad-edit-mpu-img',
+      previewSel: '#ad-edit-mpu-preview'
+    });
+    bindImageUploadField({
+      fileSel: '#ad-edit-mid-file',
+      urlSel: '#ad-edit-mid-img',
+      previewSel: '#ad-edit-mid-preview'
+    });
+    bindImageUploadField({
+      fileSel: '#ad-edit-sticky-file',
+      urlSel: '#ad-edit-sticky-img',
+      previewSel: '#ad-edit-sticky-preview'
     });
 
     $('#admin-cancel-edit').addEventListener('click', resetComposeForm);
@@ -722,16 +778,41 @@
 
     $('#admin-ads-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const topImg = $('#ad-edit-top-img').value.trim();
+      const mpuImg = $('#ad-edit-mpu-img').value.trim();
+      const midImg = $('#ad-edit-mid-img').value.trim();
+      const stickyImg = $('#ad-edit-sticky-img').value.trim();
+
+      if (!topImg || !mpuImg || !midImg || !stickyImg) {
+        showToast('Semua slot iklan wajib memiliki foto/gambar!');
+        return;
+      }
+
       DATA.ads.topLeaderboard.advertiser = $('#ad-edit-top-brand').value.trim();
       DATA.ads.topLeaderboard.promoCode = $('#ad-edit-top-code').value.trim();
       DATA.ads.topLeaderboard.title = $('#ad-edit-top-title').value.trim();
       DATA.ads.topLeaderboard.desc = $('#ad-edit-top-desc').value.trim();
       DATA.ads.topLeaderboard.cta = $('#ad-edit-top-cta').value.trim();
+      DATA.ads.topLeaderboard.image = topImg;
+
+      if (!DATA.ads.sidebarMpu[0]) DATA.ads.sidebarMpu[0] = { id: 'ad-mpu-1', badge: 'IKLAN • MPU 300×350', bg: 'linear-gradient(155deg, #18181b 0%, #7f1d1d 60%, #c8102e 100%)' };
+      DATA.ads.sidebarMpu[0].advertiser = $('#ad-edit-mpu-brand').value.trim();
+      DATA.ads.sidebarMpu[0].kicker = $('#ad-edit-mpu-kicker').value.trim();
+      DATA.ads.sidebarMpu[0].title = $('#ad-edit-mpu-title').value.trim();
+      DATA.ads.sidebarMpu[0].desc = $('#ad-edit-mpu-desc').value.trim();
+      DATA.ads.sidebarMpu[0].cta = $('#ad-edit-mpu-cta').value.trim();
+      DATA.ads.sidebarMpu[0].promoCode = $('#ad-edit-mpu-code').value.trim();
+      DATA.ads.sidebarMpu[0].image = mpuImg;
+
       DATA.ads.midBanner.title = $('#ad-edit-mid-title').value.trim();
       DATA.ads.midBanner.desc = $('#ad-edit-mid-desc').value.trim();
+      DATA.ads.midBanner.image = midImg;
+
       DATA.ads.stickyBottom.text = $('#ad-edit-sticky-text').value.trim();
+      DATA.ads.stickyBottom.image = stickyImg;
+
       saveStateAll();
-      showToast('Pengaturan iklan berhasil disimpan & disinkronkan ke portal!');
+      showToast('Pengaturan & foto iklan berhasil disimpan dan disinkronkan!');
     });
 
     // Pengaturan & Parse Config Firebase

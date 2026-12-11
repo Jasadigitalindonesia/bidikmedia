@@ -133,6 +133,7 @@
         breakingNews: defaultData.breakingNews,
         ads: {
           topLeaderboard: defaultData.ads.topLeaderboard,
+          sidebarMpu: defaultData.ads.sidebarMpu,
           midBanner: defaultData.ads.midBanner,
           stickyBottom: defaultData.ads.stickyBottom
         },
@@ -157,6 +158,7 @@
       breakingNews: defaultData.breakingNews,
       ads: {
         topLeaderboard: defaultData.ads.topLeaderboard,
+        sidebarMpu: defaultData.ads.sidebarMpu,
         midBanner: defaultData.ads.midBanner,
         stickyBottom: defaultData.ads.stickyBottom
       },

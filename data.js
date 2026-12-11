@@ -352,6 +352,7 @@ window.BIDIKMEDIA_DATA = {
       title: 'Buka Rekening NeoNusa dalam 3 Menit — Bunga 6,5% p.a & Cashback QRIS 10%!',
       desc: 'Bebas biaya transfer BI-FAST tanpa batas & kartu debit virtual instan.',
       cta: 'Klaim Bonus Rp150Rb',
+      image: 'assets/images/news-ekonomi.svg',
       theme: 'linear-gradient(120deg, #7f1d1d 0%, #c8102e 60%, #dc2626 100%)',
       promoCode: 'BIDIK150'
     },
@@ -364,6 +365,7 @@ window.BIDIKMEDIA_DATA = {
         title: 'Aether X1 Pro 5G',
         desc: 'Kamera Periskop 200MP + Chipset AI Generasi Baru. Cicilan 0% mulai Rp699rb/bln.',
         cta: 'Lihat Spesifikasi',
+        image: 'assets/images/news-ai-tech.svg',
         accent: '#dc2626',
         bg: 'linear-gradient(155deg, #18181b 0%, #7f1d1d 60%, #c8102e 100%)',
         promoCode: 'AETHERPRO'
@@ -376,6 +378,7 @@ window.BIDIKMEDIA_DATA = {
         title: 'Beli 1 Gratis 1 Cold Brew Arabika Gayo',
         desc: 'Berlaku di 85 gerai Jabodetabek, Bandung, dan Surabaya khusus pembaca BidikMedia.',
         cta: 'Ambil Voucher',
+        image: 'assets/images/hero-smartcity.svg',
         accent: '#dc2626',
         bg: 'linear-gradient(155deg, #27150c 0%, #7c2d12 58%, #b91c1c 100%)',
         promoCode: 'NGOPIKINI'
@@ -418,6 +421,7 @@ window.BIDIKMEDIA_DATA = {
       badge: 'IKLAN STICKY',
       text: 'Diskon Paket Langganan BidikMedia Pro + E-Paper Eksklusif 50% — Hanya Rp19.000/bulan!',
       cta: 'Aktifkan Promo',
+      image: 'assets/images/logo-icon.svg',
       promoCode: 'PRO50'
     }
   },

@@ -678,6 +678,24 @@ button {
   flex-wrap: wrap;
 }
 
+.ad-lb-media {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 260px;
+}
+
+.ad-top-img {
+  width: 148px;
+  height: 74px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+  background: #111827;
+}
+
 .ad-brand-pill {
   display: inline-block;
   font-size: 10.5px;
@@ -747,6 +765,20 @@ button {
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #fde047;
+}
+
+.ad-mpu-img-wrap {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #111827;
+}
+
+.ad-mpu-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .ad-mpu-title {
@@ -1633,6 +1665,15 @@ button {
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.ad-sticky-img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
 }
 
 .sticky-ad-text {
