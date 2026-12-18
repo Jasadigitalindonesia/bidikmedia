@@ -1,25 +1,27 @@
 /* =========================================================
-   bidikmedia.com — Portal Berita Nasional Tegas & Modern
+   porosborneo.com — Portal Berita Kalimantan Barat
    ========================================================= */
 
 :root {
-  --bg: #f3f4f6;
+  --bg: #f1f5f9;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
-  --text: #111827;
-  --text-muted: #4b5563;
-  --text-soft: #6b7280;
-  --border: #e5e7eb;
-  --accent: #c8102e;
-  --accent-hover: #991b1b;
-  --accent-soft: rgba(200, 16, 46, 0.08);
-  --navy: #c8102e;
-  --navy-dark: #991b1b;
+  --text: #0b1f33;
+  --text-muted: #334155;
+  --text-soft: #64748b;
+  --border: #dbe4ee;
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: rgba(13, 148, 136, 0.1);
+  --accent-orange: #f97316;
+  --accent-orange-hover: #ea580c;
+  --navy: #0b1f33;
+  --navy-dark: #071524;
   --success: #047857;
   --danger: #dc2626;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.18);
+  --shadow-sm: 0 1px 2px rgba(11, 31, 51, 0.05);
+  --shadow-md: 0 4px 12px rgba(11, 31, 51, 0.09);
+  --shadow-lg: 0 14px 36px rgba(11, 31, 51, 0.18);
   --radius-sm: 3px;
   --radius-md: 4px;
   --radius-lg: 4px;
@@ -29,18 +31,21 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0b0f17;
-  --surface: #131924;
-  --surface-alt: #1b2332;
-  --text: #f3f4f6;
-  --text-muted: #d1d5db;
-  --text-soft: #9ca3af;
-  --border: #263042;
-  --navy: #c8102e;
-  --navy-dark: #991b1b;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --bg: #07131f;
+  --surface: #0e1f30;
+  --surface-alt: #152a3f;
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-soft: #94a3b8;
+  --border: #1e3a56;
+  --accent: #14b8a6;
+  --accent-hover: #0d9488;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --navy: #0d9488;
+  --navy-dark: #0f766e;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 *, *::before, *::after {
@@ -104,10 +109,10 @@ button {
 
 /* ---------------- UTILITY BAR ---------------- */
 .utility-bar {
-  background: #111827;
-  color: #d1d5db;
+  background: #0b1f33;
+  color: #cbd5e1;
   font-size: 12px;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #16324f;
 }
 
 .utility-inner {
@@ -138,9 +143,9 @@ button {
 }
 
 .city-select {
-  background: #1f2937;
-  color: #f9fafb;
-  border: 1px solid #374151;
+  background: #132a42;
+  color: #f8fafc;
+  border: 1px solid #234569;
   border-radius: 3px;
   padding: 2px 6px;
   font-size: 11.5px;
@@ -148,8 +153,8 @@ button {
 }
 
 .city-select option {
-  background: #111827;
-  color: #f9fafb;
+  background: #0b1f33;
+  color: #f8fafc;
 }
 
 .utility-link {
@@ -170,9 +175,9 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #1f2937;
-  color: #f9fafb;
-  border: 1px solid #374151;
+  background: #132a42;
+  color: #f8fafc;
+  border: 1px solid #234569;
   border-radius: 3px;
   padding: 2px 8px;
   font-size: 11.5px;
@@ -200,9 +205,9 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #1f2937;
-  color: #f9fafb;
-  border: 1px solid #374151;
+  background: #132a42;
+  color: #f8fafc;
+  border: 1px solid #234569;
   border-radius: 3px;
   padding: 2px 8px;
   font-size: 11.5px;
@@ -299,9 +304,24 @@ button {
   gap: 10px;
 }
 
+.brand-main-logo {
+  height: 48px;
+  width: auto;
+  max-width: min(260px, 60vw);
+  object-fit: contain;
+  display: block;
+}
+
+[data-theme="dark"] .site-header .brand-logo {
+  background: #ffffff;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
 .brand-icon-img {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
   display: block;
   flex-shrink: 0;
 }
@@ -313,41 +333,52 @@ button {
 }
 
 .brand-title-line {
-  font-size: 26px;
+  font-size: clamp(19px, 2.2vw, 23px);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
+  white-space: nowrap;
 }
 
-.word-bidik {
-  color: #111827;
+.word-poros {
+  color: #0b1f33;
 }
 
-.word-media {
-  color: #d9231d;
+.word-borneo {
+  color: #0d9488;
 }
 
-[data-theme="dark"] .word-bidik,
-.footer-logo .word-bidik {
+.word-com {
+  color: #f97316;
+}
+
+[data-theme="dark"] .word-poros,
+.footer-logo .word-poros {
   color: #ffffff;
 }
 
-[data-theme="dark"] .word-media,
-.footer-logo .word-media {
-  color: #ef4444;
+[data-theme="dark"] .word-borneo,
+.footer-logo .word-borneo {
+  color: #14b8a6;
+}
+
+[data-theme="dark"] .word-com,
+.footer-logo .word-com {
+  color: #fb923c;
 }
 
 .brand-sub-line {
-  font-size: 9.5px;
+  font-size: 8px;
   font-weight: 700;
-  letter-spacing: 0.24em;
-  color: #111827;
+  letter-spacing: 0.08em;
+  color: #475569;
   margin-top: 4px;
+  white-space: nowrap;
 }
 
 [data-theme="dark"] .brand-sub-line,
 .footer-logo .brand-sub-line {
-  color: #d1d5db;
+  color: #cbd5e1;
 }
 
 .brand-mark {
@@ -491,9 +522,9 @@ button {
   font-weight: 700;
 }
 
-/* SIGNATURE MERAH PUTIH CATEGORY BAR */
+/* SIGNATURE POROS BORNEO TEAL & NAVY CATEGORY BAR */
 .category-nav {
-  background: var(--accent);
+  background: linear-gradient(90deg, #0b1f33 0%, #0d7a77 52%, #0d9488 100%);
 }
 
 .category-scroll {
@@ -529,8 +560,80 @@ button {
 
 .cat-tab.active {
   background: #ffffff;
+  color: #0b1f33;
+  border-bottom-color: #f97316;
+}
+
+/* 14 KABUPATEN/KOTA KALBAR BAR */
+.region-nav {
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+}
+
+.region-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px;
+}
+
+.region-label {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--accent);
-  border-bottom-color: #ffffff;
+  white-space: nowrap;
+}
+
+.region-scroll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.region-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.region-pill {
+  flex-shrink: 0;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.region-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.region-pill.active {
+  background: #f97316;
+  border-color: #f97316;
+  color: #ffffff;
+}
+
+.region-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0b1f33;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  padding: 1px 7px;
+  border-radius: 2px;
+}
+
+[data-theme="dark"] .region-badge {
+  color: #fdba74;
 }
 
 /* ---------------- BREAKING NEWS BAR ---------------- */
@@ -553,7 +656,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--accent);
+  background: #f97316;
   color: #ffffff;
   padding: 3px 8px;
   border-radius: 2px;
@@ -608,7 +711,7 @@ button {
 }
 
 [data-theme="dark"] .breaking-cat {
-  color: #fca5a5;
+  color: #5eead4;
 }
 
 .breaking-controls {
@@ -663,7 +766,7 @@ button {
 }
 
 .ad-leaderboard {
-  background: linear-gradient(90deg, #7f1d1d 0%, #c8102e 100%);
+  background: linear-gradient(90deg, #0b1f33 0%, #0d9488 100%);
   color: #ffffff;
   border-radius: 3px;
   padding: 10px 18px 12px;
@@ -748,7 +851,7 @@ button {
   border-radius: 3px;
   padding: 12px 15px 15px;
   color: #ffffff;
-  background: linear-gradient(160deg, #18181b 0%, #991b1b 100%);
+  background: linear-gradient(160deg, #0b1f33 0%, #0f766e 100%);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -1453,17 +1556,17 @@ button {
 
 /* NEWSLETTER */
 .newsletter-card {
-  background: #991b1b;
+  background: linear-gradient(145deg, #0b1f33 0%, #0f766e 100%);
   color: #ffffff;
-  border-color: #991b1b;
+  border-color: #0f766e;
 }
 
 .newsletter-tag {
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  background: #ffffff;
-  color: #c8102e;
+  background: #f97316;
+  color: #ffffff;
   padding: 2px 7px;
   border-radius: 2px;
   margin-bottom: 6px;
@@ -1477,7 +1580,7 @@ button {
 .newsletter-card p {
   margin: 0 0 10px;
   font-size: 12.5px;
-  color: #fee2e2;
+  color: #ccfbf1;
 }
 
 .newsletter-form {
@@ -1497,7 +1600,7 @@ button {
 }
 
 .newsletter-form input::placeholder {
-  color: #fecaca;
+  color: #99f6e4;
 }
 
 .btn-primary-full {
@@ -1513,7 +1616,7 @@ button {
 
 .newsletter-card .btn-primary-full {
   background: #ffffff;
-  color: #c8102e;
+  color: #0b1f33;
 }
 
 .btn-outline-full {
@@ -1529,7 +1632,7 @@ button {
 
 [data-theme="dark"] .btn-outline-full {
   color: #ffffff;
-  border-color: #f87171;
+  border-color: #2dd4bf;
 }
 
 .btn-outline-full:hover {
@@ -1557,10 +1660,10 @@ button {
 
 /* ---------------- FOOTER ---------------- */
 .site-footer {
-  background: #111827;
-  color: #d1d5db;
+  background: #0b1f33;
+  color: #cbd5e1;
   padding-top: 38px;
-  border-top: 4px solid var(--accent);
+  border-top: 4px solid #f97316;
 }
 
 .footer-grid {
@@ -1590,7 +1693,7 @@ button {
   width: 30px;
   height: 30px;
   border-radius: 3px;
-  background: #1f2937;
+  background: #132a42;
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -1630,14 +1733,14 @@ button {
 }
 
 .footer-bottom {
-  border-top: 1px solid #1f2937;
+  border-top: 1px solid #16324f;
   padding-block: 14px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
   font-size: 12px;
-  color: #9ca3af;
+  color: #94a3b8;
 }
 
 /* ---------------- STICKY BOTTOM ANCHOR AD ---------------- */
@@ -1647,9 +1750,9 @@ button {
   left: 0;
   right: 0;
   z-index: 45;
-  background: #111827;
+  background: #0b1f33;
   color: #ffffff;
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid #f97316;
 }
 
 .sticky-ad-inner {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin Redaksi — bidikmedia.com</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/logo-icon.svg" />
+  <title>Panel Admin Redaksi — poros borneo.com</title>
+  <link rel="icon" type="image/png" href="assets/images/logo-icon.png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
     /* Tata letak khusus halaman Panel Admin terpisah */
@@ -16,9 +16,9 @@
     }
 
     .admin-topbar {
-      background: #0b1120;
+      background: #0b1f33;
       color: #ffffff;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 2px solid #0d9488;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -126,7 +126,7 @@
     .admin-nav-btn.active {
       background: var(--accent-soft);
       color: var(--accent);
-      border-color: rgba(225, 29, 72, 0.25);
+      border-color: rgba(13, 148, 136, 0.3);
     }
 
     .admin-workspace {
@@ -295,14 +295,10 @@
   <main id="admin-login-screen" class="admin-login-screen">
     <div class="admin-login-card">
       <div class="login-head">
-        <div class="brand-logo">
-          <img src="assets/images/logo-icon.svg" alt="BidikMedia Logo" class="brand-icon-img" />
-          <span class="brand-wordmark">
-            <span class="brand-title-line"><span class="word-bidik">bidik</span><span class="word-media">media</span></span>
-            <span class="brand-sub-line">PORTAL BERITA</span>
-          </span>
+        <div class="brand-logo" style="justify-content:center;margin-bottom:8px;">
+          <img src="assets/images/logo-porosborneo.png" alt="porosborneo.com — Portal Berita Kalimantan Barat" class="brand-main-logo" />
         </div>
-        <span class="admin-badge">PORTAL REDAKSI</span>
+        <span class="admin-badge">PORTAL REDAKSI KALIMANTAN BARAT</span>
         <h1>Login Admin</h1>
         <p>Masuk untuk mengelola berita, iklan, dan komentar.</p>
       </div>
@@ -339,13 +335,13 @@
   <header class="admin-topbar hidden" id="admin-topbar">
     <div class="admin-topbar-inner">
       <div class="admin-brand">
-        <img src="assets/images/logo-icon.svg" alt="BidikMedia Logo" class="brand-icon-img" style="width:38px;height:38px;" />
+        <img src="assets/images/logo-icon.png" alt="Poros Borneo Logo" class="brand-icon-img" style="width:40px;height:40px;" />
         <div>
           <div class="admin-brand-title" style="display:flex;align-items:center;gap:8px;">
-            <span><span style="color:#ffffff;">bidik</span><span style="color:#ef4444;">media</span></span>
+            <span><span style="color:#ffffff;">poros</span><span style="color:#14b8a6;">borneo</span><span style="color:#f97316;">.com</span></span>
             <span class="admin-badge">ADMIN REDAKSI</span>
           </div>
-          <div style="font-size:11.5px;color:#9ca3af;letter-spacing:0.06em;">PORTAL BERITA • MANAJEMEN KONTEN</div>
+          <div style="font-size:11px;color:#94a3b8;letter-spacing:0.06em;">PORTAL BERITA KALIMANTAN BARAT • MANAJEMEN KONTEN</div>
         </div>
       </div>
 
@@ -393,7 +389,7 @@
         <div class="admin-section-head">
           <div>
             <h1 id="compose-heading">Tulis &amp; Publikasikan Berita Baru</h1>
-            <span style="font-size:13px;color:var(--text-soft);">Berita yang dipublikasikan langsung tampil di halaman utama portal bidikmedia.com.</span>
+            <span style="font-size:13px;color:var(--text-soft);">Berita yang dipublikasikan langsung tampil di halaman utama portal poros borneo.com.</span>
           </div>
           <button type="button" class="btn-ghost-sm hidden" id="admin-cancel-edit">✕ Batal Mode Edit</button>
         </div>
@@ -417,13 +413,18 @@
             </div>
 
             <div class="form-field">
+              <label for="post-region">Kabupaten / Kota Kalbar</label>
+              <select id="post-region"></select>
+            </div>
+
+            <div class="form-field">
               <label for="post-readtime">Estimasi Waktu Baca (Menit)</label>
               <input type="number" id="post-readtime" min="1" max="30" value="4" />
             </div>
 
             <div class="form-field">
               <label for="post-author">Nama Penulis *</label>
-              <input type="text" id="post-author" value="Redaksi BidikMedia" required />
+              <input type="text" id="post-author" value="Redaksi Poros Borneo" required />
             </div>
 
             <div class="form-field">
@@ -461,7 +462,7 @@
 
             <div class="form-field span-2">
               <label for="post-image-caption">Keterangan Foto (Caption)</label>
-              <input type="text" id="post-image-caption" placeholder="Contoh: Suasana peluncuran produk di Jakarta. (Foto: Dok. BidikMedia)" />
+              <input type="text" id="post-image-caption" placeholder="Contoh: Suasana peluncuran layanan di Pontianak. (Foto: Dok. Poros Borneo)" />
             </div>
 
             <div class="form-field span-2">
@@ -481,7 +482,7 @@
 
             <div class="form-field">
               <label for="post-tags">Tags (pisahkan dengan koma)</label>
-              <input type="text" id="post-tags" placeholder="AI, Nasional, Inovasi" />
+              <input type="text" id="post-tags" placeholder="Kalimantan, Pontianak, Ekonomi" />
             </div>
 
             <div class="form-field span-2 admin-checkboxes">
@@ -658,7 +659,7 @@
               </div>
               <div class="form-field span-2">
                 <div class="admin-preview-box">
-                  <img id="ad-edit-sticky-preview" src="assets/images/logo-icon.svg" alt="Pratinjau Sticky Ad" />
+                  <img id="ad-edit-sticky-preview" src="assets/images/logo-icon.png" alt="Pratinjau Sticky Ad" />
                   <small style="color:var(--text-soft);">Pratinjau Foto Sticky Anchor Bawah (wajib terisi)</small>
                 </div>
               </div>

@@ -1,11 +1,30 @@
-// Data lengkap berita, iklan, pasar, opini, polling, dan shorts untuk bidikmedia.com
-window.BIDIKMEDIA_DATA = {
+// Data lengkap berita, iklan, pasar, opini, polling, dan shorts untuk poros borneo.com
+window.POROSBORNEO_DATA = {
   weatherCities: [
-    { city: 'Jakarta', temp: '31°C', cond: 'Cerah Berawan', icon: '⛅' },
-    { city: 'Bandung', temp: '24°C', cond: 'Sejuk Berawan', icon: '🌤️' },
-    { city: 'Surabaya', temp: '33°C', cond: 'Cerah', icon: '☀️' },
-    { city: 'Denpasar', temp: '30°C', cond: 'Cerah Berangin', icon: '🌴' },
-    { city: 'Medan', temp: '29°C', cond: 'Hujan Ringan', icon: '🌦️' }
+    { city: 'Pontianak', temp: '31°C', cond: 'Cerah Berawan', icon: '⛅' },
+    { city: 'Singkawang', temp: '30°C', cond: 'Cerah', icon: '☀️' },
+    { city: 'Sintang', temp: '29°C', cond: 'Berawan', icon: '🌤️' },
+    { city: 'Ketapang', temp: '31°C', cond: 'Cerah Berangin', icon: '🌴' },
+    { city: 'Sambas', temp: '30°C', cond: 'Hujan Ringan', icon: '🌦️' },
+    { city: 'Putussibau', temp: '28°C', cond: 'Sejuk Berawan', icon: '⛅' }
+  ],
+
+  kalbarRegions: [
+    { id: 'semua', name: 'Semua Daerah' },
+    { id: 'pontianak', name: 'Pontianak' },
+    { id: 'singkawang', name: 'Singkawang' },
+    { id: 'kubu-raya', name: 'Kubu Raya' },
+    { id: 'mempawah', name: 'Mempawah' },
+    { id: 'sambas', name: 'Sambas' },
+    { id: 'bengkayang', name: 'Bengkayang' },
+    { id: 'landak', name: 'Landak' },
+    { id: 'sanggau', name: 'Sanggau' },
+    { id: 'sekadau', name: 'Sekadau' },
+    { id: 'sintang', name: 'Sintang' },
+    { id: 'melawi', name: 'Melawi' },
+    { id: 'kapuas-hulu', name: 'Kapuas Hulu' },
+    { id: 'ketapang', name: 'Ketapang' },
+    { id: 'kayong-utara', name: 'Kayong Utara' }
   ],
 
   marketTicker: [
@@ -26,8 +45,8 @@ window.BIDIKMEDIA_DATA = {
   ],
 
   categories: [
-    { id: 'semua', name: 'Beranda', color: '#e11d48' },
-    { id: 'nasional', name: 'Nasional', color: '#dc2626' },
+    { id: 'semua', name: 'Beranda', color: '#0d9488' },
+    { id: 'kalimantan', name: 'Kalimantan Barat', color: '#0d9488' },
     { id: 'teknologi', name: 'Teknologi', color: '#2563eb' },
     { id: 'ekonomi', name: 'Ekonomi', color: '#059669' },
     { id: 'olahraga', name: 'Olahraga', color: '#d97706' },
@@ -41,8 +60,8 @@ window.BIDIKMEDIA_DATA = {
       id: 'mrt-fase-3-smart-city',
       title: 'Transformasi Mobilitas Urban: Koridor Transit Pintar & Sensor AI Mulai Urai Kemacetan Ibu Kota',
       subtitle: 'Integrasi angkutan massal terpadu dengan sistem prediksi kepadatan berbasis kecerdasan buatan memangkas waktu tempuh komuter hingga 34 persen.',
-      category: 'nasional',
-      categoryLabel: 'Nasional',
+      category: 'kalimantan',
+      categoryLabel: 'Kalimantan Barat',
       author: {
         name: 'Nadira Kusuma',
         role: 'Editor Infrastruktur & Kota',
@@ -54,7 +73,7 @@ window.BIDIKMEDIA_DATA = {
       views: 48200,
       featured: true,
       image: 'assets/images/hero-smartcity.svg',
-      imageCaption: 'Rangkaian kereta komuter layang melintas di koridor bisnis Jakarta saat senja dengan sistem kendali sinyal pintar. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Rangkaian kereta komuter layang melintas di koridor bisnis Jakarta saat senja dengan sistem kendali sinyal pintar. (Foto: Dok. Poros Borneo)',
       tags: ['Smart City', 'Transportasi Publik', 'MRT Jakarta', 'AI Perkotaan'],
       summaryPoints: [
         'Sistem manajemen sinyal adaptif berbasis AI kini terhubung ke 420 persimpangan utama dan halte transit.',
@@ -88,7 +107,7 @@ window.BIDIKMEDIA_DATA = {
       featured: false,
       subHero: true,
       image: 'assets/images/news-ai-tech.svg',
-      imageCaption: 'Tim peneliti AI lokal meninjau metrik pelatihan model bahasa besar di laboratorium riset Jakarta Selatan. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Tim peneliti AI lokal meninjau metrik pelatihan model bahasa besar di laboratorium riset Jakarta Selatan. (Foto: Dok. Poros Borneo)',
       tags: ['Kecerdasan Buatan', 'Startup Indonesia', 'Open Source', 'Tech Hub'],
       summaryPoints: [
         'Model bernama "GarudaLLM-v3" mendukung Bahasa Indonesia baku, ragam percakapan gaul, serta 14 bahasa daerah.',
@@ -121,7 +140,7 @@ window.BIDIKMEDIA_DATA = {
       featured: false,
       subHero: true,
       image: 'assets/images/news-ekonomi.svg',
-      imageCaption: 'Transaksi non-tunai menggunakan kode QR menjadi tulang punggung pembayaran di gerai kopi kekinian hingga pasar kreatif. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Transaksi non-tunai menggunakan kode QR menjadi tulang punggung pembayaran di gerai kopi kekinian hingga pasar kreatif. (Foto: Dok. Poros Borneo)',
       tags: ['QRIS', 'Fintech', 'UMKM', 'Ekonomi Digital'],
       summaryPoints: [
         'Volume transaksi lintas negara melonjak 148% secara tahunan berkat perluasan kerja sama bank sentral mitra.',
@@ -153,7 +172,7 @@ window.BIDIKMEDIA_DATA = {
       views: 41800,
       featured: false,
       image: 'assets/images/news-olahraga.svg',
-      imageCaption: 'Momen smash keras dalam laga semifinal bulu tangkis yang berlangsung sengit hingga poin kritis. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Momen smash keras dalam laga semifinal bulu tangkis yang berlangsung sengit hingga poin kritis. (Foto: Dok. Poros Borneo)',
       tags: ['Bulu Tangkis', 'Timnas Indonesia', 'Turnamen Dunia', 'Olahraga'],
       summaryPoints: [
         'Pasangan Merah Putih menang 19-21, 21-16, 22-20 dalam laga berdurasi 71 menit.',
@@ -185,7 +204,7 @@ window.BIDIKMEDIA_DATA = {
       views: 21300,
       featured: false,
       image: 'assets/images/news-nusantara.svg',
-      imageCaption: 'Perairan jernih gugusan karst Raja Ampat yang kini dilayani armada kapal wisata bertenaga surya-listrik. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Perairan jernih gugusan karst Raja Ampat yang kini dilayani armada kapal wisata bertenaga surya-listrik. (Foto: Dok. Poros Borneo)',
       tags: ['Raja Ampat', 'Ekowisata', 'Energi Bersih', 'Travel'],
       summaryPoints: [
         'Armada kapal listrik senyap mengurangi kebisingan bawah air yang mengganggu migrasi biota laut.',
@@ -217,7 +236,7 @@ window.BIDIKMEDIA_DATA = {
       views: 31700,
       featured: false,
       image: 'assets/images/ad-ev-promo.svg',
-      imageCaption: 'Desain SUV listrik generasi baru dengan baterai produksi dalam negeri yang diuji untuk iklim tropis. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Desain SUV listrik generasi baru dengan baterai produksi dalam negeri yang diuji untuk iklim tropis. (Foto: Dok. Poros Borneo)',
       tags: ['Mobil Listrik', 'Otomotif', 'Baterai EV', 'Energi Hijau'],
       summaryPoints: [
         'Tingkat Komponen Dalam Negeri (TKDN) kendaraan listrik penumpang ditargetkan tembus 60% tahun depan.',
@@ -250,7 +269,7 @@ window.BIDIKMEDIA_DATA = {
       featured: false,
       isOpinion: true,
       image: 'assets/images/news-ekonomi.svg',
-      imageCaption: 'Ilustrasi ekosistem ekonomi kreatif dan transaksi digital anak muda di pusat kota. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Ilustrasi ekosistem ekonomi kreatif dan transaksi digital anak muda di pusat kota. (Foto: Dok. Poros Borneo)',
       tags: ['Opini', 'Ekonomi Kreatif', 'Gen Z', 'Kewirausahaan'],
       summaryPoints: [
         'Sektor ekonomi kreatif menyumbang pertumbuhan lapangan kerja fleksibel di kota-kota tier kedua.',
@@ -282,7 +301,7 @@ window.BIDIKMEDIA_DATA = {
       views: 34100,
       featured: false,
       image: 'assets/images/news-ai-tech.svg',
-      imageCaption: 'Tim keamanan siber memantau anomali lalu lintas autentikasi aplikasi keuangan digital. (Foto: Dok. BidikMedia)',
+      imageCaption: 'Tim keamanan siber memantau anomali lalu lintas autentikasi aplikasi keuangan digital. (Foto: Dok. Poros Borneo)',
       tags: ['Keamanan Siber', 'Anti Penipuan', 'Fintech', 'Literasi Digital'],
       summaryPoints: [
         'Pelaku kejahatan kini meniru suara kerabat dari cuplikan video pendek media sosial dalam hitungan detik.',
@@ -353,8 +372,8 @@ window.BIDIKMEDIA_DATA = {
       desc: 'Bebas biaya transfer BI-FAST tanpa batas & kartu debit virtual instan.',
       cta: 'Klaim Bonus Rp150Rb',
       image: 'assets/images/news-ekonomi.svg',
-      theme: 'linear-gradient(120deg, #7f1d1d 0%, #c8102e 60%, #dc2626 100%)',
-      promoCode: 'BIDIK150'
+      theme: 'linear-gradient(120deg, #0b1f33 0%, #0d7a77 60%, #0d9488 100%)',
+      promoCode: 'BORNEO150'
     },
     sidebarMpu: [
       {
@@ -366,8 +385,8 @@ window.BIDIKMEDIA_DATA = {
         desc: 'Kamera Periskop 200MP + Chipset AI Generasi Baru. Cicilan 0% mulai Rp699rb/bln.',
         cta: 'Lihat Spesifikasi',
         image: 'assets/images/news-ai-tech.svg',
-        accent: '#dc2626',
-        bg: 'linear-gradient(155deg, #18181b 0%, #7f1d1d 60%, #c8102e 100%)',
+        accent: '#0d9488',
+        bg: 'linear-gradient(155deg, #0b1f33 0%, #0f766e 60%, #0d9488 100%)',
         promoCode: 'AETHERPRO'
       },
       {
@@ -376,11 +395,11 @@ window.BIDIKMEDIA_DATA = {
         badge: 'IKLAN • PROMO LOKAL',
         kicker: 'FLASH SALE HARI INI',
         title: 'Beli 1 Gratis 1 Cold Brew Arabika Gayo',
-        desc: 'Berlaku di 85 gerai Jabodetabek, Bandung, dan Surabaya khusus pembaca BidikMedia.',
+        desc: 'Berlaku di seluruh gerai Pontianak, Banjarmasin, Samarinda, dan Balikpapan khusus pembaca Poros Borneo.',
         cta: 'Ambil Voucher',
         image: 'assets/images/hero-smartcity.svg',
-        accent: '#dc2626',
-        bg: 'linear-gradient(155deg, #27150c 0%, #7c2d12 58%, #b91c1c 100%)',
+        accent: '#f97316',
+        bg: 'linear-gradient(155deg, #0b1f33 0%, #7c2d12 58%, #ea580c 100%)',
         promoCode: 'NGOPIKINI'
       }
     ],
@@ -400,7 +419,7 @@ window.BIDIKMEDIA_DATA = {
       advertiser: 'NusaCloud Enterprise',
       badge: 'BERSPONSOR • ADVERTORIAL',
       title: 'Bagaimana 1.200 Startup Indonesia Memangkas Biaya Server AI Hingga 45% dengan Cloud Lokal',
-      desc: 'Latensi super rendah di pusat data Jakarta & Batam dengan sertifikasi keamanan ISO 27001 dan dukungan teknis 24/7.',
+      desc: 'Latensi super rendah untuk jaringan bisnis Kalimantan, IKN & Nusantara dengan sertifikasi keamanan ISO 27001 dan dukungan teknis 24/7.',
       cta: 'Coba Kredit Gratis Rp5 Juta',
       image: 'assets/images/news-ai-tech.svg',
       readTime: 'Konten Partner',
@@ -417,11 +436,11 @@ window.BIDIKMEDIA_DATA = {
     },
     stickyBottom: {
       id: 'ad-anchor-promo',
-      advertiser: 'BidikMedia × Harbolnas Digital',
+      advertiser: 'Poros Borneo × Harbolnas Digital',
       badge: 'IKLAN STICKY',
-      text: 'Diskon Paket Langganan BidikMedia Pro + E-Paper Eksklusif 50% — Hanya Rp19.000/bulan!',
+      text: 'Promo Pembaca Poros Borneo: E-Paper Eksklusif Diskon 50% — Hanya Rp19.000/bulan!',
       cta: 'Aktifkan Promo',
-      image: 'assets/images/logo-icon.svg',
+      image: 'assets/images/logo-icon.png',
       promoCode: 'PRO50'
     }
   },

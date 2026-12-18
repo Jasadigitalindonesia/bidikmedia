@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bidikmedia.com — Portal Berita Kekinian, Analisis Data & Gaya Hidup</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/logo-icon.svg" />
+  <title>porosborneo.com — Portal Berita Kalimantan Barat</title>
+  <link rel="icon" type="image/png" href="assets/images/logo-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -43,11 +43,7 @@
     <div class="container header-main">
       <div class="brand-wrap">
         <a href="#beranda" class="brand-logo" id="brand-home">
-          <img src="assets/images/logo-icon.svg" alt="BidikMedia Logo" class="brand-icon-img" />
-          <span class="brand-wordmark">
-            <span class="brand-title-line"><span class="word-bidik">bidik</span><span class="word-media">media</span></span>
-            <span class="brand-sub-line">PORTAL BERITA</span>
-          </span>
+          <img src="assets/images/logo-porosborneo.png" alt="porosborneo.com — Portal Berita Kalimantan Barat" class="brand-main-logo" />
         </a>
       </div>
 
@@ -57,7 +53,7 @@
           type="search"
           id="search-input"
           class="search-input"
-          placeholder="Cari berita, topik AI, QRIS, MRT, opini... (tekan /)"
+          placeholder="Cari berita Kalbar, Pontianak, Singkawang, Sintang, Bank Kalbar... (tekan /)"
           autocomplete="off"
         />
         <button id="search-clear" class="search-clear hidden" type="button" aria-label="Bersihkan pencarian">✕</button>
@@ -68,7 +64,6 @@
           <span class="action-label">Tersimpan</span>
           <span id="saved-count" class="badge-count">0</span>
         </button>
-        <button id="btn-subscribe-pro" class="btn-primary-sm" type="button">BidikMedia Pro</button>
       </div>
     </div>
 
@@ -76,6 +71,14 @@
     <nav class="category-nav" aria-label="Kategori Berita">
       <div class="container category-scroll" id="category-tabs"></div>
     </nav>
+
+    <!-- 14 KABUPATEN / KOTA KALIMANTAN BARAT -->
+    <div class="region-nav" aria-label="Pilih Kabupaten/Kota Kalimantan Barat">
+      <div class="container region-inner">
+        <span class="region-label">📍 KALBAR (14 KAB/KOTA):</span>
+        <div class="region-scroll" id="region-tabs"></div>
+      </div>
+    </div>
   </header>
 
   <!-- BREAKING NEWS TICKER -->
@@ -113,7 +116,7 @@
         </div>
         <div class="ad-lb-cta-wrap">
           <button class="ad-cta-btn" id="ad-top-cta" type="button">Klaim Bonus Rp150Rb →</button>
-          <span class="ad-promo-hint">Kode: <strong id="ad-top-code">BIDIK150</strong></span>
+          <span class="ad-promo-hint">Kode: <strong id="ad-top-code">BORNEO150</strong></span>
         </div>
       </div>
     </div>
@@ -160,7 +163,7 @@
           </div>
         </section>
 
-        <!-- BERITA TERBARU (LIST TEGAS ALA PORTAL BERITA NASIONAL) -->
+        <!-- BERITA TERBARU (PORTAL BERITA KALIMANTAN) -->
         <section class="section-block">
           <div class="section-header feed-header">
             <div class="section-title-bar">
@@ -168,6 +171,8 @@
               <h2 class="section-title" id="feed-title">Berita Terbaru</h2>
             </div>
             <div class="sort-controls">
+              <label for="region-select" class="sr-only">Pilih Kabupaten/Kota Kalbar</label>
+              <select id="region-select" class="sort-select"></select>
               <label for="sort-select" class="sr-only">Urutkan berita</label>
               <select id="sort-select" class="sort-select">
                 <option value="terbaru">Terbaru</option>
@@ -260,14 +265,14 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand-logo footer-logo">
-          <img src="assets/images/logo-icon.svg" alt="BidikMedia Logo" class="brand-icon-img" />
+          <img src="assets/images/logo-icon.png" alt="Poros Borneo Logo" class="brand-icon-img" />
           <span class="brand-wordmark">
-            <span class="brand-title-line"><span class="word-bidik">bidik</span><span class="word-media">media</span></span>
-            <span class="brand-sub-line">PORTAL BERITA</span>
+            <span class="brand-title-line"><span class="word-poros">poros</span><span class="word-borneo">borneo</span><span class="word-com">.com</span></span>
+            <span class="brand-sub-line">PORTAL BERITA KALIMANTAN BARAT</span>
           </span>
         </div>
         <p class="footer-about">
-          Portal berita digital independen yang menyajikan liputan mendalam, jurnalisme data, teknologi, ekonomi kreatif, dan gaya hidup urban Indonesia.
+          Portal berita digital independen Kalimantan Barat yang menyajikan liputan mendalam dari 14 kabupaten/kota se-Kalbar, ekonomi daerah, teknologi, dan gaya hidup.
         </p>
         <div class="footer-socials">
           <a href="#x" class="social-pill" aria-label="X / Twitter">𝕏</a>
@@ -283,13 +288,13 @@
       </div>
 
       <div>
-        <h5>Tentang BidikMedia</h5>
+        <h5>Tentang Poros Borneo</h5>
         <ul class="footer-links">
           <li><a href="#redaksi" data-info="Redaksi &amp; Dewan Etik">Susunan Redaksi</a></li>
           <li><a href="#siber" data-info="Pedoman Media Siber">Pedoman Media Siber</a></li>
           <li><a href="#etik" data-info="Kode Etik Jurnalistik">Kode Etik Jurnalistik</a></li>
           <li><a href="#privasi" data-info="Kebijakan Privasi">Kebijakan Privasi</a></li>
-          <li><a href="#karir" data-info="Karir di BidikMedia">Karir &amp; Magang</a></li>
+          <li><a href="#karir" data-info="Karir di Poros Borneo">Karir &amp; Magang</a></li>
         </ul>
       </div>
 
@@ -297,14 +302,13 @@
         <h5>Layanan Komersial</h5>
         <ul class="footer-links">
           <li><button type="button" class="footer-link-btn" id="footer-mediakit">Pasang Iklan / Media Kit</button></li>
-          <li><button type="button" class="footer-link-btn" id="footer-pro">Langganan BidikMedia Pro</button></li>
           <li><button type="button" class="footer-link-btn" id="footer-newsletter">Buletin Pagi</button></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© 2026 PT BidikMedia Digital Nusantara. Seluruh hak cipta dilindungi.</span>
-      <span>Terverifikasi Dewan Pers • Versi Portal Kekinian 2.0</span>
+      <span>© 2026 PT Poros Borneo Digital Nusantara. Seluruh hak cipta dilindungi.</span>
+      <span>Terverifikasi Dewan Pers</span>
     </div>
   </footer>
 
@@ -313,8 +317,8 @@
     <div class="container sticky-ad-inner">
       <div class="sticky-ad-left">
         <span class="ad-label">IKLAN</span>
-        <img id="ad-sticky-img" class="ad-sticky-img" src="assets/images/logo-icon.svg" alt="Foto Iklan Bawah" />
-        <span class="sticky-ad-text" id="ad-sticky-text">Diskon Paket Langganan BidikMedia Pro + E-Paper Eksklusif 50% — Hanya Rp19.000/bulan!</span>
+        <img id="ad-sticky-img" class="ad-sticky-img" src="assets/images/logo-icon.png" alt="Foto Iklan Bawah" />
+        <span class="sticky-ad-text" id="ad-sticky-text">Promo Pembaca Poros Borneo: E-Paper Eksklusif Diskon 50% — Hanya Rp19.000/bulan!</span>
       </div>
       <div class="sticky-ad-actions">
         <button class="ad-cta-sm" id="ad-sticky-cta" type="button">Aktifkan Promo</button>
@@ -327,7 +331,7 @@
   <div class="modal-backdrop hidden" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
     <div class="modal-article-shell">
       <div class="modal-topbar">
-        <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Nasional</div>
+        <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Kalimantan Barat</div>
         <div class="modal-tools">
           <button type="button" class="tool-btn" id="font-dec" title="Perkecil Teks">A-</button>
           <button type="button" class="tool-btn" id="font-inc" title="Perbesar Teks">A+</button>
@@ -365,7 +369,7 @@
   <!-- COOKIE CONSENT BANNER -->
   <div class="cookie-banner hidden" id="cookie-banner">
     <div class="cookie-content">
-      <p><strong>Privasi &amp; Cookie:</strong> bidikmedia.com menggunakan cookie untuk personalisasi berita dan menayangkan iklan yang relevan.</p>
+      <p><strong>Privasi &amp; Cookie:</strong> poros borneo.com menggunakan cookie untuk personalisasi berita dan menayangkan iklan yang relevan.</p>
       <div class="cookie-actions">
         <button type="button" class="btn-ghost-sm" id="cookie-settings">Pengaturan</button>
         <button type="button" class="btn-primary-sm" id="cookie-accept">Setuju &amp; Lanjutkan</button>

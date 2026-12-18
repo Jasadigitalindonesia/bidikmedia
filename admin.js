@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA = window.BIDIKMEDIA_DATA;
+  const DATA = window.POROSBORNEO_DATA;
   const DEFAULT_SNAPSHOT = JSON.parse(
     JSON.stringify({
       articles: DATA.articles,
@@ -73,21 +73,28 @@
     localStorage.setItem('nk_theme', state.theme);
   }
 
+  const FB = window.POROSBORNEO_FB;
+
   function loadPersistedContent() {
     try {
       const savedArticles = localStorage.getItem('bm_articles');
       if (savedArticles) {
         const parsed = JSON.parse(savedArticles);
-        if (Array.isArray(parsed) && parsed.length > 0) DATA.articles = parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          DATA.articles = FB ? FB.normalizeArticles(parsed) : parsed;
+        }
       }
       const savedBreaking = localStorage.getItem('bm_breaking');
       if (savedBreaking) {
         const parsedB = JSON.parse(savedBreaking);
-        if (Array.isArray(parsedB) && parsedB.length > 0) DATA.breakingNews = parsedB;
+        if (Array.isArray(parsedB) && parsedB.length > 0) {
+          DATA.breakingNews = FB ? FB.normalizeBreaking(parsedB) : parsedB;
+        }
       }
       const savedAds = localStorage.getItem('bm_ads');
       if (savedAds) {
-        const parsedAds = JSON.parse(savedAds);
+        const rawAds = JSON.parse(savedAds);
+        const parsedAds = FB ? FB.normalizeAds(rawAds) : rawAds;
         if (parsedAds && parsedAds.topLeaderboard) {
           DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...parsedAds.topLeaderboard };
         }
@@ -135,19 +142,20 @@
       if (!res.ok) return;
       const remote = await res.json();
       if (Array.isArray(remote.articles) && remote.articles.length > 0) {
-        DATA.articles = remote.articles;
-        localStorage.setItem('bm_articles', JSON.stringify(remote.articles));
+        DATA.articles = FB ? FB.normalizeArticles(remote.articles) : remote.articles;
+        localStorage.setItem('bm_articles', JSON.stringify(DATA.articles));
       }
       if (Array.isArray(remote.breakingNews) && remote.breakingNews.length > 0) {
-        DATA.breakingNews = remote.breakingNews;
-        localStorage.setItem('bm_breaking', JSON.stringify(remote.breakingNews));
+        DATA.breakingNews = FB ? FB.normalizeBreaking(remote.breakingNews) : remote.breakingNews;
+        localStorage.setItem('bm_breaking', JSON.stringify(DATA.breakingNews));
       }
       if (remote.ads) {
-        if (remote.ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...remote.ads.topLeaderboard };
-        if (Array.isArray(remote.ads.sidebarMpu) && remote.ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = remote.ads.sidebarMpu;
-        if (remote.ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...remote.ads.midBanner };
-        if (remote.ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...remote.ads.stickyBottom };
-        localStorage.setItem('bm_ads', JSON.stringify(remote.ads));
+        const ads = FB ? FB.normalizeAds(remote.ads) : remote.ads;
+        if (ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...ads.topLeaderboard };
+        if (Array.isArray(ads.sidebarMpu) && ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = ads.sidebarMpu;
+        if (ads.midBanner) DATA.ads.midBanner = { ...DATA.ads.midBanner, ...ads.midBanner };
+        if (ads.stickyBottom) DATA.ads.stickyBottom = { ...DATA.ads.stickyBottom, ...ads.stickyBottom };
+        localStorage.setItem('bm_ads', JSON.stringify(ads));
       }
       updateBadges();
       renderManageList();
@@ -160,8 +168,8 @@
     localStorage.setItem('bm_breaking', JSON.stringify(DATA.breakingNews));
     localStorage.setItem('bm_ads', JSON.stringify(getAdsPayload()));
     pushStateToServer();
-    if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
-      window.BIDIKMEDIA_FB.savePortalState({
+    if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+      window.POROSBORNEO_FB.savePortalState({
         articles: DATA.articles,
         breakingNews: DATA.breakingNews,
         ads: getAdsPayload()
@@ -175,7 +183,7 @@
   function updateFirebaseStatusUI(connected) {
     const pill = $('#fb-status-pill');
     const bannerText = $('#fb-config-status-text');
-    const configured = window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured();
+    const configured = window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured();
     if (!configured) {
       if (pill) {
         pill.textContent = '💾 Mode Lokal (Belum Firebase)';
@@ -198,7 +206,7 @@
   }
 
   function fillFirebaseForm() {
-    const cfg = (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.resolveConfig()) || {};
+    const cfg = (window.POROSBORNEO_FB && window.POROSBORNEO_FB.resolveConfig()) || {};
     $('#fb-apiKey').value = cfg.apiKey || '';
     $('#fb-databaseURL').value = cfg.databaseURL || '';
     $('#fb-authDomain').value = cfg.authDomain || '';
@@ -210,13 +218,13 @@
   }
 
   function startAdminFirebaseSync() {
-    if (!window.BIDIKMEDIA_FB || !window.BIDIKMEDIA_FB.isConfigured()) {
+    if (!window.POROSBORNEO_FB || !window.POROSBORNEO_FB.isConfigured()) {
       updateFirebaseStatusUI(fbConnected);
       syncFromServerApi();
       return;
     }
-    window.BIDIKMEDIA_FB.seedIfEmpty(DATA).catch(() => {});
-    window.BIDIKMEDIA_FB.subscribeAll({
+    window.POROSBORNEO_FB.seedIfEmpty(DATA).catch(() => {});
+    window.POROSBORNEO_FB.subscribeAll({
       onArticles: (articles) => {
         DATA.articles = articles;
         localStorage.setItem('bm_articles', JSON.stringify(articles));
@@ -301,7 +309,7 @@
               <div class="admin-row-info">
                 <div class="admin-row-title">${escapeHtml(a.title)}</div>
                 <div class="admin-row-meta">
-                  ${escapeHtml(a.categoryLabel)} • ${escapeHtml(a.author.name)} • ${escapeHtml(a.publishedAt)}
+                  ${escapeHtml(a.categoryLabel)}${a.regionLabel ? ` • 📍 ${escapeHtml(a.regionLabel)}` : ''} • ${escapeHtml(a.author.name)} • ${escapeHtml(a.publishedAt)}
                   ${a.featured ? ' • <strong>[Utama]</strong>' : ''}
                   ${a.isOpinion ? ' • <strong>[Opini]</strong>' : ''}
                 </div>
@@ -386,8 +394,8 @@
     $('#ad-edit-mid-preview').src = mid.image || 'assets/images/ad-ev-promo.svg';
 
     $('#ad-edit-sticky-text').value = sticky.text || '';
-    $('#ad-edit-sticky-img').value = sticky.image || 'assets/images/logo-icon.svg';
-    $('#ad-edit-sticky-preview').src = sticky.image || 'assets/images/logo-icon.svg';
+    $('#ad-edit-sticky-img').value = sticky.image || 'assets/images/logo-icon.png';
+    $('#ad-edit-sticky-preview').src = sticky.image || 'assets/images/logo-icon.png';
   }
 
   function bindImageUploadField({ fileSel, urlSel, previewSel, presetSel }) {
@@ -466,7 +474,7 @@
 
       const userMatch =
         user === creds.username.toLowerCase() ||
-        (creds.username === 'admin' && user === 'admin@bidikmedia.com');
+        (creds.username === 'admin' && user === 'admin@porosborneo.com');
       const passMatch = hashPass(pass) === creds.hash;
 
       if (!userMatch || !passMatch) {
@@ -521,6 +529,13 @@
       .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
       .join('');
 
+    const postRegionEl = $('#post-region');
+    if (postRegionEl) {
+      postRegionEl.innerHTML = (DATA.kalbarRegions || [{ id: 'semua', name: 'Semua Daerah' }])
+        .map((r) => `<option value="${escapeHtml(r.id)}">${r.id === 'semua' ? 'Seluruh Kalbar' : escapeHtml(r.name)}</option>`)
+        .join('');
+    }
+
     $('#btn-theme-toggle').addEventListener('click', () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyTheme();
@@ -571,13 +586,17 @@
       const title = $('#post-title').value.trim();
       const subtitle = $('#post-subtitle').value.trim();
       const category = $('#post-category').value;
-      const catObj = DATA.categories.find((c) => c.id === category) || { name: 'Nasional', color: '#e11d48' };
+      const catObj = DATA.categories.find((c) => c.id === category) || { name: 'Kalimantan Barat', color: '#0d9488' };
+      const regionEl = $('#post-region');
+      const regionId = regionEl ? regionEl.value : 'semua';
+      const regObj = (DATA.kalbarRegions || []).find((r) => r.id === regionId);
+      const regionLabel = regObj && regionId !== 'semua' ? regObj.name : '';
       const readTime = Math.max(1, Number($('#post-readtime').value) || 4);
-      const authorName = $('#post-author').value.trim() || 'Redaksi BidikMedia';
+      const authorName = $('#post-author').value.trim() || 'Redaksi Poros Borneo';
       const authorRole = $('#post-role').value.trim() || 'Jurnalis';
       const image = $('#post-image-url').value.trim() || 'assets/images/news-ai-tech.svg';
       const imageCaption =
-        $('#post-image-caption').value.trim() || `Ilustrasi ${title}. (Foto: Dok. BidikMedia)`;
+        $('#post-image-caption').value.trim() || `Ilustrasi ${title}. (Foto: Dok. Poros Borneo)`;
       const summaryLines = $('#post-summary-points')
         .value.split('\n')
         .map((s) => s.trim())
@@ -642,10 +661,12 @@
         subtitle,
         category,
         categoryLabel: catObj.name,
+        region: regionId !== 'semua' ? regionId : '',
+        regionLabel,
         author: {
           name: authorName,
           role: authorRole,
-          initials: initials || 'BM',
+          initials: initials || 'PB',
           color: catObj.color || '#e11d48'
         },
         publishedAt: existingArticle ? existingArticle.publishedAt : nowStr,
@@ -655,7 +676,7 @@
         isOpinion,
         image,
         imageCaption,
-        tags: tags.length > 0 ? tags : [catObj.name, 'BidikMedia'],
+        tags: tags.length > 0 ? tags : [catObj.name, 'Poros Borneo'],
         summaryPoints:
           summaryLines.length > 0
             ? summaryLines
@@ -695,6 +716,7 @@
         $('#post-title').value = art.title;
         $('#post-subtitle').value = art.subtitle;
         $('#post-category').value = art.category;
+        if ($('#post-region')) $('#post-region').value = art.region || 'semua';
         $('#post-readtime').value = art.readTime;
         $('#post-author').value = art.author.name;
         $('#post-role').value = art.author.role;
@@ -739,8 +761,8 @@
       if (state.comments[articleId]) {
         state.comments[articleId] = state.comments[articleId].filter((c) => c.id !== commentId);
         localStorage.setItem('nk_comments', JSON.stringify(state.comments));
-        if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
-          window.BIDIKMEDIA_FB.saveAllComments(state.comments).catch(() => {});
+        if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+          window.POROSBORNEO_FB.saveAllComments(state.comments).catch(() => {});
         }
         renderCommentsModerator();
         showToast('Komentar dihapus.');
@@ -752,7 +774,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'bidikmedia-articles.json';
+      a.download = 'poros-borneo-articles.json';
       a.click();
       URL.revokeObjectURL(url);
       showToast('File JSON berita berhasil diunduh!');
@@ -768,8 +790,8 @@
       if (window.location.protocol !== 'file:') {
         fetch('/api/state', { method: 'DELETE' }).catch(() => {});
       }
-      if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
-        window.BIDIKMEDIA_FB.forceSeed(DEFAULT_SNAPSHOT).catch(() => {});
+      if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+        window.POROSBORNEO_FB.forceSeed(DEFAULT_SNAPSHOT).catch(() => {});
       }
       renderManageList();
       fillAdsForm();
@@ -854,18 +876,18 @@
         return;
       }
       localStorage.setItem('bm_firebase_config', JSON.stringify(cfg));
-      window.BIDIKMEDIA_FIREBASE_CONFIG = cfg;
+      window.POROSBORNEO_FIREBASE_CONFIG = cfg;
       showToast('Konfigurasi disimpan! Menghubungkan ke Firebase... (Download firebase-config.js untuk GitHub)');
       startAdminFirebaseSync();
     });
 
     $('#btn-fb-seed').addEventListener('click', async () => {
-      if (!window.BIDIKMEDIA_FB || !window.BIDIKMEDIA_FB.isConfigured()) {
+      if (!window.POROSBORNEO_FB || !window.POROSBORNEO_FB.isConfigured()) {
         showToast('Simpan konfigurasi Firebase terlebih dahulu.');
         return;
       }
       try {
-        await window.BIDIKMEDIA_FB.forceSeed(DATA);
+        await window.POROSBORNEO_FB.forceSeed(DATA);
         showToast('Seluruh berita, iklan & komentar saat ini berhasil dikirim ke Firebase!');
       } catch (err) {
         showToast('Gagal mengirim ke Firebase. Cek Database URL & Rules di Firebase Console.');
@@ -875,8 +897,8 @@
     $('#btn-fb-download').addEventListener('click', () => {
       const cfg = collectFirebaseFormConfig();
       const content =
-        '// Konfigurasi Firebase Realtime Database untuk bidikmedia.com\n' +
-        'window.BIDIKMEDIA_FIREBASE_CONFIG = ' +
+        '// Konfigurasi Firebase Realtime Database untuk poros borneo.com\n' +
+        'window.POROSBORNEO_FIREBASE_CONFIG = ' +
         JSON.stringify(cfg, null, 2) +
         ';\n';
       const blob = new Blob([content], { type: 'application/javascript' });

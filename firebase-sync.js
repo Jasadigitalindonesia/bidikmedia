@@ -6,7 +6,7 @@
   let activeConfig = null;
 
   function resolveConfig() {
-    const fileCfg = window.BIDIKMEDIA_FIREBASE_CONFIG || {};
+    const fileCfg = window.POROSBORNEO_FIREBASE_CONFIG || {};
     if (fileCfg.databaseURL && fileCfg.apiKey) {
       return fileCfg;
     }
@@ -42,6 +42,74 @@
     }
   }
 
+  function normalizeBrandText(str) {
+    if (typeof str !== 'string' || str.startsWith('data:')) return str;
+    return str
+      .replace(/bidikmedia\.com/gi, 'poros borneo.com')
+      .replace(/\bBIDIK150\b/g, 'BORNEO150')
+      .replace(/\bBIDIKMEDIA\b/g, 'POROSBORNEO')
+      .replace(/bidik\s*media/gi, 'Poros Borneo')
+      .replace(/paket\s+langganan\s+poros\s+borneo\s+pro\s*\+\s*/gi, 'Promo Pembaca Poros Borneo: ')
+      .replace(/poros\s+borneo\s+pro/gi, 'Poros Borneo')
+      .replace(/kategori\s+(nasional|kalimantan)/gi, 'kategori Kalimantan Barat');
+  }
+
+  function normalizeArticles(articles) {
+    if (!Array.isArray(articles)) return articles;
+    return articles.map((a) => {
+      if (!a || typeof a !== 'object') return a;
+      const author = a.author ? { ...a.author } : null;
+      if (author) {
+        const hadOldEditorial = /redaksi\s+bidik\s*media/i.test(author.name || '');
+        author.name = normalizeBrandText(author.name);
+        author.role = normalizeBrandText(author.role);
+        if (hadOldEditorial && author.initials === 'RB') author.initials = 'PB';
+      }
+      const isOldRegional =
+        a.category === 'nasional' ||
+        ['nasional', 'kalimantan'].includes(String(a.categoryLabel || '').toLowerCase());
+      return {
+        ...a,
+        category: isOldRegional ? 'kalimantan' : a.category,
+        categoryLabel: isOldRegional ? 'Kalimantan Barat' : a.categoryLabel,
+        title: normalizeBrandText(a.title),
+        subtitle: normalizeBrandText(a.subtitle),
+        imageCaption: normalizeBrandText(a.imageCaption),
+        quote: normalizeBrandText(a.quote),
+        author: author || a.author,
+        tags: Array.isArray(a.tags) ? a.tags.map(normalizeBrandText) : a.tags,
+        summaryPoints: Array.isArray(a.summaryPoints) ? a.summaryPoints.map(normalizeBrandText) : a.summaryPoints,
+        body: Array.isArray(a.body) ? a.body.map(normalizeBrandText) : a.body
+      };
+    });
+  }
+
+  function normalizeBreaking(list) {
+    if (!Array.isArray(list)) return list;
+    return list.map((b) =>
+      b && typeof b === 'object' ? { ...b, badge: normalizeBrandText(b.badge), text: normalizeBrandText(b.text) } : b
+    );
+  }
+
+  function normalizeAds(ads) {
+    if (!ads || typeof ads !== 'object') return ads;
+    const skipKeys = new Set(['id', 'image', 'theme', 'bg', 'accent']);
+    const cleanObj = (obj) => {
+      if (Array.isArray(obj)) return obj.map(cleanObj);
+      if (!obj || typeof obj !== 'object') return typeof obj === 'string' ? normalizeBrandText(obj) : obj;
+      const out = {};
+      Object.keys(obj).forEach((k) => {
+        if (k === 'image' && obj[k] === 'assets/images/logo-icon.svg') {
+          out[k] = 'assets/images/logo-icon.png';
+        } else {
+          out[k] = skipKeys.has(k) ? obj[k] : cleanObj(obj[k]);
+        }
+      });
+      return out;
+    };
+    return cleanObj(ads);
+  }
+
   function sanitizeArray(val) {
     if (!val) return [];
     if (Array.isArray(val)) return val.filter(Boolean);
@@ -53,17 +121,17 @@
     if (!database) return false;
 
     database.ref('bidikmedia/articles').on('value', (snap) => {
-      const list = sanitizeArray(snap.val());
+      const list = normalizeArticles(sanitizeArray(snap.val()));
       if (list.length > 0 && handlers.onArticles) handlers.onArticles(list);
     });
 
     database.ref('bidikmedia/breakingNews').on('value', (snap) => {
-      const list = sanitizeArray(snap.val());
+      const list = normalizeBreaking(sanitizeArray(snap.val()));
       if (list.length > 0 && handlers.onBreaking) handlers.onBreaking(list);
     });
 
     database.ref('bidikmedia/ads').on('value', (snap) => {
-      const val = snap.val();
+      const val = normalizeAds(snap.val());
       if (val && handlers.onAds) handlers.onAds(val);
     });
 
@@ -169,7 +237,7 @@
     return true;
   }
 
-  window.BIDIKMEDIA_FB = {
+  window.POROSBORNEO_FB = {
     resolveConfig,
     isConfigured,
     init,
@@ -179,7 +247,10 @@
     saveAllComments,
     savePollCounts,
     seedIfEmpty,
-    forceSeed
+    forceSeed,
+    normalizeArticles,
+    normalizeBreaking,
+    normalizeAds
   };
 })();
 

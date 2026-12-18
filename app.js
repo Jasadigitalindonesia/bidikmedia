@@ -1,23 +1,30 @@
 (function () {
   'use strict';
 
-  const DATA = window.BIDIKMEDIA_DATA;
+  const DATA = window.POROSBORNEO_DATA;
+
+  const FB = window.POROSBORNEO_FB;
 
   function loadPersistedContent() {
     try {
       const savedArticles = localStorage.getItem('bm_articles');
       if (savedArticles) {
         const parsed = JSON.parse(savedArticles);
-        if (Array.isArray(parsed) && parsed.length > 0) DATA.articles = parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          DATA.articles = FB ? FB.normalizeArticles(parsed) : parsed;
+        }
       }
       const savedBreaking = localStorage.getItem('bm_breaking');
       if (savedBreaking) {
         const parsedB = JSON.parse(savedBreaking);
-        if (Array.isArray(parsedB) && parsedB.length > 0) DATA.breakingNews = parsedB;
+        if (Array.isArray(parsedB) && parsedB.length > 0) {
+          DATA.breakingNews = FB ? FB.normalizeBreaking(parsedB) : parsedB;
+        }
       }
       const savedAds = localStorage.getItem('bm_ads');
       if (savedAds) {
-        const parsedAds = JSON.parse(savedAds);
+        const rawAds = JSON.parse(savedAds);
+        const parsedAds = FB ? FB.normalizeAds(rawAds) : rawAds;
         if (parsedAds && parsedAds.topLeaderboard) {
           DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...parsedAds.topLeaderboard };
         }
@@ -61,6 +68,7 @@
 
   const state = {
     category: 'semua',
+    region: 'semua',
     search: '',
     sort: 'terbaru',
     theme: localStorage.getItem('nk_theme') || 'light',
@@ -110,7 +118,7 @@
     const btn = $('#btn-adfree-toggle');
     if (btn) btn.classList.toggle('pro-on', state.adFree);
     const label = $('#adfree-label');
-    if (label) label.textContent = state.adFree ? 'BidikMedia Pro: Bebas Iklan' : 'Mode Iklan: Aktif';
+    if (label) label.textContent = state.adFree ? 'Mode Bebas Iklan' : 'Mode Iklan: Aktif';
     localStorage.setItem('nk_adfree', String(state.adFree));
     renderNewsGrid();
   }
@@ -200,6 +208,52 @@
       .join('');
   }
 
+  function renderRegions() {
+    const regions = DATA.kalbarRegions || [{ id: 'semua', name: 'Semua Daerah' }];
+    const tabsEl = $('#region-tabs');
+    if (tabsEl) {
+      tabsEl.innerHTML = regions
+        .map(
+          (r) => `
+          <button
+            type="button"
+            class="region-pill ${state.region === r.id ? 'active' : ''}"
+            data-region="${escapeHtml(r.id)}"
+          >${escapeHtml(r.name)}</button>
+        `
+        )
+        .join('');
+    }
+    const selEl = $('#region-select');
+    if (selEl) {
+      selEl.innerHTML = regions
+        .map(
+          (r) =>
+            `<option value="${escapeHtml(r.id)}" ${state.region === r.id ? 'selected' : ''}>${
+              r.id === 'semua' ? 'Semua Kab/Kota (14)' : escapeHtml(r.name)
+            }</option>`
+        )
+        .join('');
+    }
+  }
+
+  function articleMatchesRegion(article, regionId) {
+    if (regionId === 'semua') return true;
+    if (article.region) return article.region === regionId;
+    const regObj = (DATA.kalbarRegions || []).find((r) => r.id === regionId);
+    if (!regObj) return true;
+    const kw = regObj.name.toLowerCase();
+    const hay = [
+      article.title,
+      article.subtitle,
+      ...(article.tags || []),
+      ...(article.body || [])
+    ]
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(kw);
+  }
+
   // ---------------- HERO & TRENDING ----------------
   function renderHeroAndTrending() {
     const trending = [...DATA.articles].sort((a, b) => b.views - a.views).slice(0, 5);
@@ -219,7 +273,7 @@
 
     const heroSection = $('#hero-section');
     const shortsSection = $('#shorts-section');
-    const isDefaultHome = state.category === 'semua' && !state.search.trim();
+    const isDefaultHome = state.category === 'semua' && state.region === 'semua' && !state.search.trim();
 
     heroSection.classList.toggle('hidden', !isDefaultHome);
     shortsSection.classList.toggle('hidden', !isDefaultHome);
@@ -303,6 +357,9 @@
     if (state.category !== 'semua') {
       list = list.filter((a) => a.category === state.category);
     }
+    if (state.region !== 'semua') {
+      list = list.filter((a) => articleMatchesRegion(a, state.region));
+    }
     const q = state.search.trim().toLowerCase();
     if (q) {
       list = list.filter(
@@ -324,17 +381,25 @@
   function renderFilterStatus(count) {
     const bar = $('#filter-status-bar');
     const q = state.search.trim();
-    if (state.category === 'semua' && !q) {
+    if (state.category === 'semua' && state.region === 'semua' && !q) {
       bar.classList.add('hidden');
       $('#feed-title').textContent = 'Berita Terbaru';
       return;
     }
     const catObj = DATA.categories.find((c) => c.id === state.category);
+    const regObj = (DATA.kalbarRegions || []).find((r) => r.id === state.region);
     const parts = [];
     if (state.category !== 'semua' && catObj) parts.push(`Kategori: ${catObj.name}`);
+    if (state.region !== 'semua' && regObj) parts.push(`Daerah: ${regObj.name}`);
     if (q) parts.push(`Pencarian: "${q}"`);
     $('#filter-status-text').textContent = `${parts.join(' • ')} — ${count} artikel ditemukan`;
-    $('#feed-title').textContent = catObj && state.category !== 'semua' ? `Rubrik ${catObj.name}` : 'Hasil Pencarian';
+    if (state.region !== 'semua' && regObj) {
+      $('#feed-title').textContent = `Berita ${regObj.name}`;
+    } else if (catObj && state.category !== 'semua') {
+      $('#feed-title').textContent = `Rubrik ${catObj.name}`;
+    } else {
+      $('#feed-title').textContent = 'Hasil Pencarian';
+    }
     bar.classList.remove('hidden');
   }
 
@@ -367,7 +432,10 @@
           </div>
           <div class="news-card-body">
             <div class="news-card-top">
-              <span class="cat-pill">${escapeHtml(a.categoryLabel)}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="cat-pill">${escapeHtml(a.categoryLabel)}</span>
+                ${a.regionLabel ? `<span class="region-badge">📍 ${escapeHtml(a.regionLabel)}</span>` : ''}
+              </div>
               <button
                 type="button"
                 class="bookmark-icon-btn ${isSaved ? 'saved' : ''}"
@@ -472,17 +540,17 @@
 
     $('#generic-modal-title').textContent = `Promo Mitra: ${adObj.advertiser}`;
     $('#generic-modal-body').innerHTML = `
-      <span class="sponsored-badge" style="margin-bottom:10px;display:inline-block;">PENAWARAN RESMI PEMBACA BIDIKMEDIA</span>
+      <span class="sponsored-badge" style="margin-bottom:10px;display:inline-block;">PENAWARAN RESMI PEMBACA POROS BORNEO</span>
       <h2 style="margin:6px 0 10px;">${escapeHtml(adObj.title)}</h2>
       <p style="color:var(--text-muted);margin-bottom:18px;">${escapeHtml(adObj.desc || '')}</p>
       <div class="sidebar-card" style="background:var(--surface-alt);margin-bottom:18px;">
         <div style="font-size:12px;color:var(--text-soft);">Kode Promo Eksklusif</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;">
-          <strong style="font-size:22px;letter-spacing:0.06em;color:var(--accent);">${escapeHtml(adObj.promoCode || 'BIDIKMEDIA')}</strong>
-          <button type="button" class="btn-primary-sm" id="copy-promo-btn" data-code="${escapeHtml(adObj.promoCode || 'BIDIKMEDIA')}">Salin Kode</button>
+          <strong style="font-size:22px;letter-spacing:0.06em;color:var(--accent);">${escapeHtml(adObj.promoCode || 'POROSBORNEO')}</strong>
+          <button type="button" class="btn-primary-sm" id="copy-promo-btn" data-code="${escapeHtml(adObj.promoCode || 'POROSBORNEO')}">Salin Kode</button>
         </div>
       </div>
-      <p style="font-size:12.5px;color:var(--text-soft);">Halaman pratinjau iklan interaktif ini adalah bagian dari simulasi ekosistem periklanan bidikmedia.com.</p>
+      <p style="font-size:12.5px;color:var(--text-soft);">Halaman pratinjau iklan interaktif ini adalah bagian dari simulasi ekosistem periklanan poros borneo.com.</p>
     `;
     $('#generic-modal').classList.remove('hidden');
 
@@ -494,7 +562,7 @@
   }
 
   function openMediaKitModal() {
-    $('#generic-modal-title').textContent = 'Pasang Iklan & Media Kit bidikmedia.com';
+    $('#generic-modal-title').textContent = 'Pasang Iklan & Media Kit poros borneo.com';
     $('#generic-modal-body').innerHTML = `
       <p style="margin-top:0;color:var(--text-muted);">Jangkau <strong>2,4 juta pembaca aktif bulanan</strong> (72% usia 20–42 tahun, urban &amp; melek teknologi) melalui berbagai format iklan berperforma tinggi:</p>
       <div class="rate-card-grid">
@@ -634,7 +702,9 @@
 
     state.activeArticleId = articleId;
     document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
-    $('#article-breadcrumb').textContent = `Beranda / ${article.categoryLabel}`;
+    $('#article-breadcrumb').textContent = article.regionLabel
+      ? `Beranda / ${article.categoryLabel} / ${article.regionLabel}`
+      : `Beranda / ${article.categoryLabel}`;
     updateModalBookmarkBtn(articleId);
 
     const inAd = DATA.ads.inArticle;
@@ -663,7 +733,10 @@
     const related = DATA.articles.filter((a) => a.id !== article.id).slice(0, 2);
 
     $('#article-reader-body').innerHTML = `
-      <span class="cat-pill">${escapeHtml(article.categoryLabel)}</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <span class="cat-pill">${escapeHtml(article.categoryLabel)}</span>
+        ${article.regionLabel ? `<span class="region-badge">📍 ${escapeHtml(article.regionLabel)}</span>` : ''}
+      </div>
       <h1 class="reader-title" id="article-modal-title">${escapeHtml(article.title)}</h1>
       <p class="reader-subtitle">${escapeHtml(article.subtitle)}</p>
 
@@ -737,10 +810,12 @@
   // ---------------- RESET & NAVIGATION ----------------
   function resetFilters() {
     state.category = 'semua';
+    state.region = 'semua';
     state.search = '';
     $('#search-input').value = '';
     $('#search-clear').classList.add('hidden');
     renderCategories();
+    renderRegions();
     renderHeroAndTrending();
     renderNewsGrid();
   }
@@ -760,12 +835,6 @@
         showToast(state.adFree ? 'Mode Bebas Iklan (Pro) diaktifkan' : 'Mode Iklan kembali aktif');
       });
     }
-
-    $('#btn-subscribe-pro').addEventListener('click', () => {
-      state.adFree = !state.adFree;
-      applyAdFree();
-      showToast(state.adFree ? 'Selamat datang di BidikMedia Pro! Iklan disembunyikan.' : 'Mode standar dengan iklan aktif.');
-    });
 
     $('#brand-home').addEventListener('click', (e) => {
       e.preventDefault();
@@ -801,7 +870,16 @@
       }
     });
 
-    // Sort
+    // Sort & Region select
+    const regionSel = $('#region-select');
+    if (regionSel) {
+      regionSel.addEventListener('change', (e) => {
+        state.region = e.target.value;
+        renderRegions();
+        renderHeroAndTrending();
+        renderNewsGrid();
+      });
+    }
     $('#sort-select').addEventListener('change', (e) => {
       state.sort = e.target.value;
       renderNewsGrid();
@@ -829,11 +907,6 @@
     const sidebarMediakitBtn = $('#btn-sidebar-mediakit');
     if (sidebarMediakitBtn) sidebarMediakitBtn.addEventListener('click', openMediaKitModal);
     $('#footer-mediakit').addEventListener('click', openMediaKitModal);
-    $('#footer-pro').addEventListener('click', () => {
-      state.adFree = true;
-      applyAdFree();
-      showToast('Mode BidikMedia Pro Bebas Iklan diaktifkan!');
-    });
 
     const scrollToNewsletter = () => {
       $('#sidebar-newsletter-email').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -888,6 +961,15 @@
 
     // Global delegated clicks
     document.addEventListener('click', (e) => {
+      const regBtn = e.target.closest('[data-region]');
+      if (regBtn) {
+        state.region = regBtn.getAttribute('data-region');
+        renderRegions();
+        renderHeroAndTrending();
+        renderNewsGrid();
+        return;
+      }
+
       const catBtn = e.target.closest('[data-cat]');
       if (catBtn) {
         state.category = catBtn.getAttribute('data-cat');
@@ -943,7 +1025,7 @@
         const chosen = pollBtn.getAttribute('data-poll-opt');
         state.pollVote = chosen;
         localStorage.setItem('nk_poll_vote', state.pollVote);
-        if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
+        if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
           const counts = {};
           DATA.poll.options.forEach((o) => {
             let v = o.votes;
@@ -952,7 +1034,7 @@
             o.votes = v;
             counts[o.id] = v;
           });
-          window.BIDIKMEDIA_FB.savePollCounts(counts).catch(() => {});
+          window.POROSBORNEO_FB.savePollCounts(counts).catch(() => {});
         }
         renderPoll();
         showToast('Suara Anda dalam polling telah direkam!');
@@ -996,8 +1078,8 @@
         if (target) {
           target.likes += 1;
           localStorage.setItem('nk_comments', JSON.stringify(state.comments));
-          if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
-            window.BIDIKMEDIA_FB.saveComments(state.activeArticleId, list).catch(() => {});
+          if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+            window.POROSBORNEO_FB.saveComments(state.activeArticleId, list).catch(() => {});
           }
           const sec = $('#comments-section');
           if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
@@ -1011,7 +1093,7 @@
         const title = infoLink.getAttribute('data-info');
         openInfoModal(
           title,
-          `${title} — bidikmedia.com berkomitmen menjunjung tinggi akurasi, verifikasi berlapis, pemisahan tegas antara konten redaksi dan konten komersial (berlabel Iklan / Bersponsor), serta perlindungan privasi pembaca sesuai Pedoman Media Siber Dewan Pers.`
+          `${title} — poros borneo.com berkomitmen menjunjung tinggi akurasi, verifikasi berlapis, pemisahan tegas antara konten redaksi dan konten komersial (berlabel Iklan / Bersponsor), serta perlindungan privasi pembaca sesuai Pedoman Media Siber Dewan Pers.`
         );
       }
     });
@@ -1033,8 +1115,8 @@
           likes: 0
         });
         localStorage.setItem('nk_comments', JSON.stringify(state.comments));
-        if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
-          window.BIDIKMEDIA_FB.saveComments(state.activeArticleId, state.comments[state.activeArticleId]).catch(() => {});
+        if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+          window.POROSBORNEO_FB.saveComments(state.activeArticleId, state.comments[state.activeArticleId]).catch(() => {});
         }
         const sec = $('#comments-section');
         if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
@@ -1078,9 +1160,9 @@
   }
 
   function startRealtimeSync() {
-    if (window.BIDIKMEDIA_FB && window.BIDIKMEDIA_FB.isConfigured()) {
-      window.BIDIKMEDIA_FB.seedIfEmpty(DATA).catch(() => {});
-      window.BIDIKMEDIA_FB.subscribeAll({
+    if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+      window.POROSBORNEO_FB.seedIfEmpty(DATA).catch(() => {});
+      window.POROSBORNEO_FB.subscribeAll({
         onArticles: (articles) => {
           DATA.articles = articles;
           localStorage.setItem('bm_articles', JSON.stringify(articles));
@@ -1133,16 +1215,17 @@
       const remote = await res.json();
       let changed = false;
       if (Array.isArray(remote.articles) && remote.articles.length > 0) {
-        DATA.articles = remote.articles;
-        localStorage.setItem('bm_articles', JSON.stringify(remote.articles));
+        DATA.articles = FB ? FB.normalizeArticles(remote.articles) : remote.articles;
+        localStorage.setItem('bm_articles', JSON.stringify(DATA.articles));
         changed = true;
       }
       if (Array.isArray(remote.breakingNews) && remote.breakingNews.length > 0) {
-        DATA.breakingNews = remote.breakingNews;
-        localStorage.setItem('bm_breaking', JSON.stringify(remote.breakingNews));
+        DATA.breakingNews = FB ? FB.normalizeBreaking(remote.breakingNews) : remote.breakingNews;
+        localStorage.setItem('bm_breaking', JSON.stringify(DATA.breakingNews));
         changed = true;
       }
       if (remote.ads) {
+        remote.ads = FB ? FB.normalizeAds(remote.ads) : remote.ads;
         if (remote.ads.topLeaderboard) DATA.ads.topLeaderboard = { ...DATA.ads.topLeaderboard, ...remote.ads.topLeaderboard };
         if (Array.isArray(remote.ads.sidebarMpu) && remote.ads.sidebarMpu.length > 0) DATA.ads.sidebarMpu = remote.ads.sidebarMpu;
         if (remote.ads.midBanner) DATA.ads.midBanner = { ...remote.ads.midBanner, ...remote.ads.midBanner };
@@ -1168,6 +1251,7 @@
     initTopBars();
     initBreakingTicker();
     renderCategories();
+    renderRegions();
     renderHeroAndTrending();
     renderShorts();
     renderMpuAd();

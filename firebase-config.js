@@ -1,5 +1,5 @@
-// Konfigurasi Firebase Realtime Database untuk bidikmedia.com
-window.BIDIKMEDIA_FIREBASE_CONFIG = {
+// Konfigurasi Firebase Realtime Database untuk poros borneo.com
+window.POROSBORNEO_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDN1OpaIRm_gjYAaG70u72hQ_GKGTF6iMA",
   authDomain: "bidikmedia.firebaseapp.com",
   databaseURL: "https://bidikmedia-default-rtdb.asia-southeast1.firebasedatabase.app",
