@@ -69,6 +69,7 @@
   const state = {
     category: 'semua',
     region: 'semua',
+    kalbarMenuOpen: false,
     search: '',
     sort: 'terbaru',
     theme: localStorage.getItem('nk_theme') || 'light',
@@ -188,16 +189,34 @@
 
   // ---------------- CATEGORIES & FOOTER LINKS ----------------
   function renderCategories() {
+    const regObj = (DATA.kalbarRegions || []).find((r) => r.id === state.region);
     $('#category-tabs').innerHTML = DATA.categories
-      .map(
-        (c) => `
-        <button
-          type="button"
-          class="cat-tab ${state.category === c.id ? 'active' : ''}"
-          data-cat="${escapeHtml(c.id)}"
-        >${escapeHtml(c.name)}</button>
-      `
-      )
+      .map((c) => {
+        if (c.id === 'kalimantan') {
+          const isActive = state.category === 'kalimantan' || state.region !== 'semua';
+          const label = state.region !== 'semua' && regObj ? `${c.name}: ${regObj.name}` : c.name;
+          return `
+            <button
+              type="button"
+              id="btn-kalbar-dropdown"
+              class="cat-tab has-dropdown ${isActive ? 'active' : ''} ${state.kalbarMenuOpen ? 'dropdown-open' : ''}"
+              data-cat="kalimantan"
+              aria-haspopup="true"
+              aria-expanded="${state.kalbarMenuOpen ? 'true' : 'false'}"
+            >
+              <span>${escapeHtml(label)}</span>
+              <span class="cat-caret" aria-hidden="true">▾</span>
+            </button>
+          `;
+        }
+        return `
+          <button
+            type="button"
+            class="cat-tab ${state.category === c.id && state.region === 'semua' ? 'active' : ''}"
+            data-cat="${escapeHtml(c.id)}"
+          >${escapeHtml(c.name)}</button>
+        `;
+      })
       .join('');
 
     $('#footer-rubrik').innerHTML = DATA.categories
@@ -208,33 +227,49 @@
       .join('');
   }
 
+  function positionKalbarDropdown() {
+    const menuEl = $('#kalbar-dropdown-menu');
+    const btnEl = $('#btn-kalbar-dropdown');
+    const navEl = document.querySelector('.category-nav');
+    if (!menuEl || !btnEl || !navEl || !state.kalbarMenuOpen) return;
+    const btnRect = btnEl.getBoundingClientRect();
+    const navRect = navEl.getBoundingClientRect();
+    const menuWidth = Math.min(380, window.innerWidth - 28);
+    const desiredLeft = btnRect.left - navRect.left;
+    const maxLeft = Math.max(14, window.innerWidth - menuWidth - 14);
+    menuEl.style.left = `${Math.max(14, Math.min(desiredLeft, maxLeft))}px`;
+  }
+
   function renderRegions() {
-    const regions = DATA.kalbarRegions || [{ id: 'semua', name: 'Semua Daerah' }];
-    const tabsEl = $('#region-tabs');
-    if (tabsEl) {
-      tabsEl.innerHTML = regions
-        .map(
-          (r) => `
-          <button
-            type="button"
-            class="region-pill ${state.region === r.id ? 'active' : ''}"
-            data-region="${escapeHtml(r.id)}"
-          >${escapeHtml(r.name)}</button>
-        `
-        )
-        .join('');
-    }
-    const selEl = $('#region-select');
-    if (selEl) {
-      selEl.innerHTML = regions
-        .map(
-          (r) =>
-            `<option value="${escapeHtml(r.id)}" ${state.region === r.id ? 'selected' : ''}>${
-              r.id === 'semua' ? 'Semua Kab/Kota (14)' : escapeHtml(r.name)
-            }</option>`
-        )
-        .join('');
-    }
+    const menuEl = $('#kalbar-dropdown-menu');
+    if (!menuEl) return;
+    const regions = (DATA.kalbarRegions || []).filter((r) => r.id !== 'semua');
+    menuEl.innerHTML = `
+      <div class="cat-dropdown-head">PILIH KABUPATEN / KOTA KALBAR (14 DAERAH)</div>
+      <button
+        type="button"
+        class="cat-dropdown-all ${state.region === 'semua' ? 'active' : ''}"
+        data-region="semua"
+      >
+        <span>Semua Daerah Kalimantan Barat</span>
+        <span>14 Kab/Kota</span>
+      </button>
+      <div class="cat-dropdown-grid">
+        ${regions
+          .map(
+            (r) => `
+            <button
+              type="button"
+              class="cat-dropdown-item ${state.region === r.id ? 'active' : ''}"
+              data-region="${escapeHtml(r.id)}"
+            >${escapeHtml(r.name)}</button>
+          `
+          )
+          .join('')}
+      </div>
+    `;
+    menuEl.classList.toggle('hidden', !state.kalbarMenuOpen);
+    positionKalbarDropdown();
   }
 
   function articleMatchesRegion(article, regionId) {
@@ -434,7 +469,7 @@
             <div class="news-card-top">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span class="cat-pill">${escapeHtml(a.categoryLabel)}</span>
-                ${a.regionLabel ? `<span class="region-badge">📍 ${escapeHtml(a.regionLabel)}</span>` : ''}
+                ${a.regionLabel ? `<span class="region-badge">${escapeHtml(a.regionLabel)}</span>` : ''}
               </div>
               <button
                 type="button"
@@ -666,7 +701,7 @@
     const list = state.comments[articleId] || [];
     return `
       <section class="comments-section" id="comments-section">
-        <h3>💬 Komentar Pembaca (${list.length})</h3>
+        <h3>Komentar Pembaca (${list.length})</h3>
         <form class="comment-form" id="article-comment-form">
           <input type="text" id="comment-author-input" placeholder="Nama Anda" required />
           <textarea id="comment-text-input" rows="3" placeholder="Tulis tanggapan yang konstruktif..." required></textarea>
@@ -696,12 +731,19 @@
     `;
   }
 
-  function openArticleModal(articleId) {
+  const DEFAULT_PAGE_TITLE = 'porosborneo.com — Portal Berita Kalimantan Barat';
+
+  function openArticleModal(articleId, skipPushState) {
     const article = DATA.articles.find((a) => a.id === articleId);
     if (!article) return;
 
+    const isSameArticle =
+      state.activeArticleId === articleId &&
+      $('#article-page-view') &&
+      !$('#article-page-view').classList.contains('hidden');
     state.activeArticleId = articleId;
     document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
+    document.title = `${article.title} — porosborneo.com`;
     $('#article-breadcrumb').textContent = article.regionLabel
       ? `Beranda / ${article.categoryLabel} / ${article.regionLabel}`
       : `Beranda / ${article.categoryLabel}`;
@@ -735,7 +777,7 @@
     $('#article-reader-body').innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
         <span class="cat-pill">${escapeHtml(article.categoryLabel)}</span>
-        ${article.regionLabel ? `<span class="region-badge">📍 ${escapeHtml(article.regionLabel)}</span>` : ''}
+        ${article.regionLabel ? `<span class="region-badge">${escapeHtml(article.regionLabel)}</span>` : ''}
       </div>
       <h1 class="reader-title" id="article-modal-title">${escapeHtml(article.title)}</h1>
       <p class="reader-subtitle">${escapeHtml(article.subtitle)}</p>
@@ -761,7 +803,7 @@
       <div class="reader-caption">${escapeHtml(article.imageCaption)}</div>
 
       <div class="ai-summary-box">
-        <h4>⚡ Ringkasan Cepat (3 Poin Penting)</h4>
+        <h4>Ringkasan Cepat (3 Poin Penting)</h4>
         <ul>
           ${article.summaryPoints.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
         </ul>
@@ -778,14 +820,17 @@
 
       <div style="margin-top:28px;">
         <h3 style="margin-bottom:12px;">Baca Juga</h3>
-        <div class="news-grid">
+        <div class="related-grid">
           ${related
             .map(
               (r) => `
-              <div class="sub-hero-card" data-open-article="${escapeHtml(r.id)}">
-                <div class="sub-hero-body">
+              <div class="related-card" data-open-article="${escapeHtml(r.id)}">
+                <div class="related-thumb">
+                  <img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" />
+                </div>
+                <div class="related-body">
                   <span class="cat-pill">${escapeHtml(r.categoryLabel)}</span>
-                  <h3>${escapeHtml(r.title)}</h3>
+                  <h4>${escapeHtml(r.title)}</h4>
                 </div>
               </div>
             `
@@ -797,20 +842,50 @@
       ${renderCommentsSection(articleId)}
     `;
 
-    $('#article-modal').classList.remove('hidden');
-    $('#article-modal').scrollTop = 0;
+    const portalBreaking = document.querySelector('.breaking-bar');
+    if (portalBreaking) portalBreaking.classList.add('hidden');
+    const topAd = $('#slot-top-leaderboard');
+    if (topAd) topAd.classList.add('hidden');
+    const mainPortal = $('#main-content');
+    if (mainPortal) mainPortal.classList.add('hidden');
+    const pageView = $('#article-page-view');
+    if (pageView) pageView.classList.remove('hidden');
     $('#saved-drawer-backdrop').classList.add('hidden');
+
+    if (!skipPushState && window.history && window.history.pushState) {
+      const targetUrl = `${window.location.pathname}?artikel=${encodeURIComponent(articleId)}`;
+      if (window.location.search !== `?artikel=${encodeURIComponent(articleId)}`) {
+        window.history.pushState({ articleId }, '', targetUrl);
+      }
+    }
+    if (!isSameArticle) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
-  function closeArticleModal() {
-    $('#article-modal').classList.add('hidden');
+  function closeArticleModal(skipPushState) {
+    const pageView = $('#article-page-view');
+    if (pageView) pageView.classList.add('hidden');
+    const portalBreaking = document.querySelector('.breaking-bar');
+    if (portalBreaking) portalBreaking.classList.remove('hidden');
+    const topAd = $('#slot-top-leaderboard');
+    if (topAd) topAd.classList.remove('hidden');
+    const mainPortal = $('#main-content');
+    if (mainPortal) mainPortal.classList.remove('hidden');
     state.activeArticleId = null;
+    document.title = DEFAULT_PAGE_TITLE;
+
+    if (!skipPushState && window.history && window.history.pushState && window.location.search.includes('artikel=')) {
+      window.history.pushState({}, '', window.location.pathname);
+    }
   }
 
   // ---------------- RESET & NAVIGATION ----------------
   function resetFilters() {
+    closeArticleModal();
     state.category = 'semua';
     state.region = 'semua';
+    state.kalbarMenuOpen = false;
     state.search = '';
     $('#search-input').value = '';
     $('#search-clear').classList.add('hidden');
@@ -846,6 +921,7 @@
     const searchInput = $('#search-input');
     const searchClear = $('#search-clear');
     searchInput.addEventListener('input', () => {
+      if (state.activeArticleId) closeArticleModal();
       state.search = searchInput.value;
       searchClear.classList.toggle('hidden', !state.search);
       renderHeroAndTrending();
@@ -864,22 +940,19 @@
         searchInput.focus();
       }
       if (e.key === 'Escape') {
-        closeArticleModal();
+        if (state.kalbarMenuOpen) {
+          state.kalbarMenuOpen = false;
+          renderCategories();
+          renderRegions();
+        }
         $('#generic-modal').classList.add('hidden');
         $('#saved-drawer-backdrop').classList.add('hidden');
       }
     });
 
-    // Sort & Region select
-    const regionSel = $('#region-select');
-    if (regionSel) {
-      regionSel.addEventListener('change', (e) => {
-        state.region = e.target.value;
-        renderRegions();
-        renderHeroAndTrending();
-        renderNewsGrid();
-      });
-    }
+    window.addEventListener('resize', positionKalbarDropdown);
+
+    // Sort
     $('#sort-select').addEventListener('change', (e) => {
       state.sort = e.target.value;
       renderNewsGrid();
@@ -935,10 +1008,18 @@
       if (e.target.id === 'saved-drawer-backdrop') $('#saved-drawer-backdrop').classList.add('hidden');
     });
 
-    // Modals close & font tools
-    $('#close-article-modal').addEventListener('click', closeArticleModal);
-    $('#article-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'article-modal') closeArticleModal();
+    // Article page controls & modals close
+    const backBtn = $('#btn-back-to-portal');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        closeArticleModal();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    window.addEventListener('popstate', () => {
+      const id = new URLSearchParams(window.location.search).get('artikel');
+      if (id) openArticleModal(id, true);
+      else closeArticleModal(true);
     });
     $('#close-generic-modal').addEventListener('click', () => $('#generic-modal').classList.add('hidden'));
     $('#generic-modal').addEventListener('click', (e) => {
@@ -963,7 +1044,12 @@
     document.addEventListener('click', (e) => {
       const regBtn = e.target.closest('[data-region]');
       if (regBtn) {
-        state.region = regBtn.getAttribute('data-region');
+        const chosenRegion = regBtn.getAttribute('data-region');
+        state.region = chosenRegion;
+        state.category = chosenRegion === 'semua' ? 'kalimantan' : 'semua';
+        state.kalbarMenuOpen = false;
+        closeArticleModal();
+        renderCategories();
         renderRegions();
         renderHeroAndTrending();
         renderNewsGrid();
@@ -972,18 +1058,43 @@
 
       const catBtn = e.target.closest('[data-cat]');
       if (catBtn) {
-        state.category = catBtn.getAttribute('data-cat');
+        const chosenCat = catBtn.getAttribute('data-cat');
+        if (chosenCat === 'kalimantan') {
+          state.kalbarMenuOpen = !state.kalbarMenuOpen;
+          if (state.region === 'semua') state.category = 'kalimantan';
+          closeArticleModal();
+          renderCategories();
+          renderRegions();
+          renderHeroAndTrending();
+          renderNewsGrid();
+          return;
+        }
+        state.category = chosenCat;
+        state.region = 'semua';
+        state.kalbarMenuOpen = false;
+        closeArticleModal();
         renderCategories();
+        renderRegions();
         renderHeroAndTrending();
         renderNewsGrid();
         return;
+      }
+
+      if (state.kalbarMenuOpen && !e.target.closest('#kalbar-dropdown-menu')) {
+        state.kalbarMenuOpen = false;
+        renderCategories();
+        renderRegions();
       }
 
       const catJump = e.target.closest('[data-cat-jump]');
       if (catJump) {
         e.preventDefault();
         state.category = catJump.getAttribute('data-cat-jump');
+        state.region = 'semua';
+        state.kalbarMenuOpen = false;
+        closeArticleModal();
         renderCategories();
+        renderRegions();
         renderHeroAndTrending();
         renderNewsGrid();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1168,6 +1279,9 @@
           localStorage.setItem('bm_articles', JSON.stringify(articles));
           renderHeroAndTrending();
           renderNewsGrid();
+          const urlArticleId = new URLSearchParams(window.location.search).get('artikel');
+          if (state.activeArticleId) openArticleModal(state.activeArticleId, true);
+          else if (urlArticleId) openArticleModal(urlArticleId, true);
         },
         onBreaking: (breaking) => {
           DATA.breakingNews = breaking;
@@ -1238,6 +1352,9 @@
         renderBreaking();
         renderHeroAndTrending();
         renderNewsGrid();
+        const urlArticleId = new URLSearchParams(window.location.search).get('artikel');
+        if (state.activeArticleId) openArticleModal(state.activeArticleId, true);
+        else if (urlArticleId) openArticleModal(urlArticleId, true);
       }
     } catch (_) {}
   }
@@ -1259,6 +1376,8 @@
     renderPoll();
     $('#saved-count').textContent = String(state.bookmarks.length);
     bindEvents();
+    const initialArticleId = new URLSearchParams(window.location.search).get('artikel');
+    if (initialArticleId) openArticleModal(initialArticleId, true);
     startRealtimeSync();
   }
 

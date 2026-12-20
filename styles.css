@@ -524,6 +524,7 @@ button {
 
 /* SIGNATURE POROS BORNEO TEAL & NAVY CATEGORY BAR */
 .category-nav {
+  position: relative;
   background: linear-gradient(90deg, #0b1f33 0%, #0d7a77 52%, #0d9488 100%);
 }
 
@@ -564,61 +565,93 @@ button {
   border-bottom-color: #f97316;
 }
 
-/* 14 KABUPATEN/KOTA KALBAR BAR */
-.region-nav {
-  background: var(--surface-alt);
-  border-top: 1px solid var(--border);
-}
-
-.region-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-block: 6px;
-}
-
-.region-label {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-.region-scroll {
-  display: flex;
+.cat-tab.has-dropdown {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.region-scroll::-webkit-scrollbar {
-  display: none;
+.cat-caret {
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.16s ease;
 }
 
-.region-pill {
-  flex-shrink: 0;
+.cat-tab.dropdown-open .cat-caret {
+  transform: rotate(180deg);
+}
+
+.cat-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 14px;
+  z-index: 60;
+  width: min(380px, calc(100vw - 28px));
   background: var(--surface);
-  color: var(--text-muted);
+  color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 11.5px;
+  border-top: 3px solid #f97316;
+  border-radius: 0 0 6px 6px;
+  box-shadow: var(--shadow-lg);
+  padding: 10px;
+}
+
+.cat-dropdown-head {
+  font-size: 10.5px;
   font-weight: 700;
-  white-space: nowrap;
-}
-
-.region-pill:hover {
-  border-color: var(--accent);
+  letter-spacing: 0.05em;
   color: var(--accent);
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
 }
 
-.region-pill.active {
+.cat-dropdown-all {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cat-dropdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cat-dropdown-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cat-dropdown-all:hover,
+.cat-dropdown-item:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(13, 148, 136, 0.25);
+}
+
+.cat-dropdown-all.active,
+.cat-dropdown-item.active {
   background: #f97316;
-  border-color: #f97316;
   color: #ffffff;
+  border-color: #f97316;
 }
 
 .region-badge {
@@ -1813,6 +1846,40 @@ button {
   border-radius: 2px;
 }
 
+/* ---------------- HALAMAN ARTIKEL PENUH ---------------- */
+.article-page-view {
+  padding-block: 18px 36px;
+}
+
+.article-page-shell {
+  width: min(860px, 100%);
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+}
+
+.article-page-topbar {
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.article-page-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* ---------------- MODALS & DRAWER ---------------- */
 .modal-backdrop {
   position: fixed;
@@ -1884,6 +1951,65 @@ button {
 
 .article-reader {
   padding: 24px 30px 34px;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.related-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.related-card:hover {
+  border-color: var(--accent);
+}
+
+.related-card:hover h4 {
+  color: var(--accent);
+}
+
+.related-thumb {
+  width: 88px;
+  height: 66px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0b1f33;
+}
+
+.related-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.related-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.related-body h4 {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .reader-title {

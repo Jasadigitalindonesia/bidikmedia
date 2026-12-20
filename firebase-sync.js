@@ -51,7 +51,7 @@
       .replace(/bidik\s*media/gi, 'Poros Borneo')
       .replace(/paket\s+langganan\s+poros\s+borneo\s+pro\s*\+\s*/gi, 'Promo Pembaca Poros Borneo: ')
       .replace(/poros\s+borneo\s+pro/gi, 'Poros Borneo')
-      .replace(/kategori\s+(nasional|kalimantan)/gi, 'kategori Kalimantan Barat');
+      .replace(/kategori\s+(?:nasional|kalimantan(?:\s+barat)*)/gi, 'kategori Kalimantan Barat');
   }
 
   function normalizeArticles(articles) {

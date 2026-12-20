@@ -70,15 +70,8 @@
     <!-- CATEGORY NAV -->
     <nav class="category-nav" aria-label="Kategori Berita">
       <div class="container category-scroll" id="category-tabs"></div>
+      <div class="cat-dropdown-menu hidden" id="kalbar-dropdown-menu" role="menu" aria-label="Pilih 14 Kabupaten/Kota Kalimantan Barat"></div>
     </nav>
-
-    <!-- 14 KABUPATEN / KOTA KALIMANTAN BARAT -->
-    <div class="region-nav" aria-label="Pilih Kabupaten/Kota Kalimantan Barat">
-      <div class="container region-inner">
-        <span class="region-label">📍 KALBAR (14 KAB/KOTA):</span>
-        <div class="region-scroll" id="region-tabs"></div>
-      </div>
-    </div>
   </header>
 
   <!-- BREAKING NEWS TICKER -->
@@ -171,8 +164,6 @@
               <h2 class="section-title" id="feed-title">Berita Terbaru</h2>
             </div>
             <div class="sort-controls">
-              <label for="region-select" class="sr-only">Pilih Kabupaten/Kota Kalbar</label>
-              <select id="region-select" class="sort-select"></select>
               <label for="sort-select" class="sr-only">Urutkan berita</label>
               <select id="sort-select" class="sort-select">
                 <option value="terbaru">Terbaru</option>
@@ -260,6 +251,25 @@
     </div>
   </main>
 
+  <!-- HALAMAN BACA ARTIKEL PENUH (MENGGANTIKAN PORTAL SAAT ARTIKEL DIKLIK) -->
+  <section class="container article-page-view hidden" id="article-page-view" aria-labelledby="article-modal-title">
+    <div class="article-page-shell">
+      <div class="article-page-topbar">
+        <div class="article-page-nav">
+          <button type="button" class="btn-ghost-sm" id="btn-back-to-portal">← Kembali ke Beranda</button>
+          <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Kalimantan Barat</div>
+        </div>
+        <div class="modal-tools">
+          <button type="button" class="tool-btn" id="font-dec" title="Perkecil Teks">A-</button>
+          <button type="button" class="tool-btn" id="font-inc" title="Perbesar Teks">A+</button>
+          <button type="button" class="tool-btn" id="modal-bookmark-btn" title="Simpan Artikel">🔖 Simpan</button>
+        </div>
+      </div>
+
+      <article class="article-reader" id="article-reader-body"></article>
+    </div>
+  </section>
+
   <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -324,23 +334,6 @@
         <button class="ad-cta-sm" id="ad-sticky-cta" type="button">Aktifkan Promo</button>
         <button class="ad-close-icon" data-close-ad="slot-sticky-bottom" type="button" aria-label="Tutup iklan bawah">✕</button>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL: BACA ARTIKEL LENGKAP + IN-ARTICLE AD + KOMENTAR -->
-  <div class="modal-backdrop hidden" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
-    <div class="modal-article-shell">
-      <div class="modal-topbar">
-        <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Kalimantan Barat</div>
-        <div class="modal-tools">
-          <button type="button" class="tool-btn" id="font-dec" title="Perkecil Teks">A-</button>
-          <button type="button" class="tool-btn" id="font-inc" title="Perbesar Teks">A+</button>
-          <button type="button" class="tool-btn" id="modal-bookmark-btn" title="Simpan Artikel">🔖 Simpan</button>
-          <button type="button" class="tool-close" id="close-article-modal" aria-label="Tutup Artikel">✕</button>
-        </div>
-      </div>
-
-      <article class="article-reader" id="article-reader-body"></article>
     </div>
   </div>
 

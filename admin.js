@@ -309,7 +309,7 @@
               <div class="admin-row-info">
                 <div class="admin-row-title">${escapeHtml(a.title)}</div>
                 <div class="admin-row-meta">
-                  ${escapeHtml(a.categoryLabel)}${a.regionLabel ? ` • 📍 ${escapeHtml(a.regionLabel)}` : ''} • ${escapeHtml(a.author.name)} • ${escapeHtml(a.publishedAt)}
+                  ${escapeHtml(a.categoryLabel)}${a.regionLabel ? ` • ${escapeHtml(a.regionLabel)}` : ''} • ${escapeHtml(a.author.name)} • ${escapeHtml(a.publishedAt)}
                   ${a.featured ? ' • <strong>[Utama]</strong>' : ''}
                   ${a.isOpinion ? ' • <strong>[Opini]</strong>' : ''}
                 </div>
