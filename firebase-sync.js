@@ -64,7 +64,7 @@
         const hadOldEditorial = /redaksi\s+(?:bidik\s*media|poros\s*borneo)/i.test(author.name || '');
         author.name = normalizeBrandText(author.name);
         author.role = normalizeBrandText(author.role);
-        if (hadOldEditorial && (author.initials === 'RB' || author.initials === 'PB')) author.initials = 'BK';
+        if (hadOldEditorial && ['RB', 'PB', 'RP'].includes(author.initials)) author.initials = 'BK';
       }
       const isLegacyRegional = ['kalimantan', 'nasional', 'internasional', 'megapolitan'].includes(a.category);
       const isLegacyLifestyle = a.category === 'gaya-hidup';
@@ -97,9 +97,15 @@
 
   function normalizeBreaking(list) {
     if (!Array.isArray(list)) return list;
-    return list.map((b) =>
-      b && typeof b === 'object' ? { ...b, badge: normalizeBrandText(b.badge), text: normalizeBrandText(b.text) } : b
-    );
+    return list.map((b) => {
+      if (!b || typeof b !== 'object') return b;
+      const rawBadge = normalizeBrandText(b.badge);
+      const upper = String(rawBadge || '').toUpperCase();
+      const badge = ['NASIONAL', 'INTERNASIONAL', 'MEGAPOLITAN', 'KALIMANTAN'].includes(upper)
+        ? 'DAERAH'
+        : rawBadge;
+      return { ...b, badge, text: normalizeBrandText(b.text) };
+    });
   }
 
   function normalizeAds(ads) {
