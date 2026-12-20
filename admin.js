@@ -586,7 +586,7 @@
       const title = $('#post-title').value.trim();
       const subtitle = $('#post-subtitle').value.trim();
       const category = $('#post-category').value;
-      const catObj = DATA.categories.find((c) => c.id === category) || { name: 'Kalimantan Barat', color: '#0d9488' };
+      const catObj = DATA.categories.find((c) => c.id === category) || { name: 'Daerah', color: '#0d9488' };
       const regionEl = $('#post-region');
       const regionId = regionEl ? regionEl.value : 'semua';
       const regObj = (DATA.kalbarRegions || []).find((r) => r.id === regionId);
@@ -715,7 +715,15 @@
         $('#admin-edit-id').value = art.id;
         $('#post-title').value = art.title;
         $('#post-subtitle').value = art.subtitle;
-        $('#post-category').value = art.category;
+        const catMap = {
+          kalimantan: 'daerah',
+          nasional: 'daerah',
+          internasional: 'daerah',
+          megapolitan: 'daerah',
+          'gaya-hidup': 'lifestyle'
+        };
+        const mappedCat = catMap[art.category] || art.category;
+        $('#post-category').value = DATA.categories.some((c) => c.id === mappedCat) ? mappedCat : 'daerah';
         if ($('#post-region')) $('#post-region').value = art.region || 'semua';
         $('#post-readtime').value = art.readTime;
         $('#post-author').value = art.author.name;

@@ -4,8 +4,8 @@
       "id": "mrt-fase-3-smart-city",
       "title": "Transformasi Mobilitas Urban: Koridor Transit Pintar & Sensor AI Mulai Urai Kemacetan Ibu Kota",
       "subtitle": "Integrasi angkutan massal terpadu dengan sistem prediksi kepadatan berbasis kecerdasan buatan memangkas waktu tempuh komuter hingga 34 persen.",
-      "category": "kalimantan",
-      "categoryLabel": "Kalimantan Barat",
+      "category": "daerah",
+      "categoryLabel": "Daerah",
       "author": {
         "name": "Nadira Kusuma",
         "role": "Editor Infrastruktur & Kota",
@@ -119,7 +119,7 @@
       "title": "Dramatis Tiga Gim! Ganda Putra Indonesia Bungkam Unggulan Utama dan Melaju ke Partai Puncak",
       "subtitle": "Permainan cepat di depan net dan smash menyilang akurat memastikan tiket final turnamen penutup musim di hadapan ribuan pendukung yang bergemuruh.",
       "category": "olahraga",
-      "categoryLabel": "Olahraga",
+      "categoryLabel": "Olah Raga",
       "author": {
         "name": "Dimas Santoso",
         "role": "Reporter Olahraga",
@@ -155,8 +155,8 @@
       "id": "ekowisata-raja-ampat",
       "title": "Ekowisata Bahari Bebas Emisi: Kapal Listrik Ramah Terumbu Karang Mulai Mengaspal di Raja Ampat",
       "subtitle": "Inovasi transportasi laut senyap tanpa kebocoran bahan bakar fosil ini dirancang khusus untuk menjaga kelestarian ekosistem laut timur Indonesia.",
-      "category": "gaya-hidup",
-      "categoryLabel": "Gaya Hidup & Travel",
+      "category": "lifestyle",
+      "categoryLabel": "Lifestyle",
       "author": {
         "name": "Larasati Dewi",
         "role": "Editor Travel & Lingkungan",
@@ -403,7 +403,7 @@
       "id": "ad-anchor-promo",
       "advertiser": "Poros Borneo × Harbolnas Digital",
       "badge": "IKLAN STICKY",
-      "text": "Promo Pembaca Poros Borneo: E-Paper Eksklusif Diskon 50% — Hanya Rp19.000/bulan!",
+      "text": "Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Poros Borneo",
       "cta": "Aktifkan Promo",
       "image": "assets/images/logo-icon.png",
       "promoCode": "PRO50"

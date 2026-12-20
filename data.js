@@ -27,15 +27,6 @@ window.POROSBORNEO_DATA = {
     { id: 'kayong-utara', name: 'Kayong Utara' }
   ],
 
-  marketTicker: [
-    { label: 'IHSG', value: '7.642,80', change: '+1,14%', up: true },
-    { label: 'USD/IDR', value: 'Rp15.480', change: '-0,28%', up: true },
-    { label: 'EUR/IDR', value: 'Rp16.715', change: '+0,12%', up: false },
-    { label: 'EMAS ANTAM', value: 'Rp1.545.000/gr', change: '+Rp12.000', up: true },
-    { label: 'BTC/USD', value: '$98.420', change: '+3,45%', up: true },
-    { label: 'BRENT OIL', value: '$74,20', change: '-0,65%', up: false }
-  ],
-
   breakingNews: [
     { id: 'mrt-fase-3-smart-city', badge: 'TERKINI', text: 'Koridor MRT Fase Baru & Integrasi AI Lalu Lintas Resmi Uji Coba di Jakarta' },
     { id: 'startup-ai-nusantara', badge: 'TEKNOLOGI', text: 'Konsorsium Riset AI Lokal Rilis Model Bahasa Nusantara Berbasis Open-Source' },
@@ -46,13 +37,14 @@ window.POROSBORNEO_DATA = {
 
   categories: [
     { id: 'semua', name: 'Beranda', color: '#0d9488' },
-    { id: 'kalimantan', name: 'Kalimantan Barat', color: '#0d9488' },
-    { id: 'teknologi', name: 'Teknologi', color: '#2563eb' },
+    { id: 'politik', name: 'Politik', color: '#b91c1c' },
+    { id: 'hukum', name: 'Hukum', color: '#475569' },
     { id: 'ekonomi', name: 'Ekonomi', color: '#059669' },
-    { id: 'olahraga', name: 'Olahraga', color: '#d97706' },
-    { id: 'gaya-hidup', name: 'Gaya Hidup', color: '#7c3aed' },
-    { id: 'otomotif', name: 'Otomotif', color: '#0891b2' },
-    { id: 'opini', name: 'Opini', color: '#475569' }
+    { id: 'pendidikan', name: 'Pendidikan', color: '#2563eb' },
+    { id: 'kesehatan', name: 'Kesehatan', color: '#0891b2' },
+    { id: 'lifestyle', name: 'Lifestyle', color: '#7c3aed' },
+    { id: 'olahraga', name: 'Olah Raga', color: '#d97706' },
+    { id: 'daerah', name: 'Daerah', color: '#0d9488' }
   ],
 
   articles: [
@@ -60,8 +52,8 @@ window.POROSBORNEO_DATA = {
       id: 'mrt-fase-3-smart-city',
       title: 'Transformasi Mobilitas Urban: Koridor Transit Pintar & Sensor AI Mulai Urai Kemacetan Ibu Kota',
       subtitle: 'Integrasi angkutan massal terpadu dengan sistem prediksi kepadatan berbasis kecerdasan buatan memangkas waktu tempuh komuter hingga 34 persen.',
-      category: 'kalimantan',
-      categoryLabel: 'Kalimantan Barat',
+      category: 'daerah',
+      categoryLabel: 'Daerah',
       author: {
         name: 'Nadira Kusuma',
         role: 'Editor Infrastruktur & Kota',
@@ -160,7 +152,7 @@ window.POROSBORNEO_DATA = {
       title: 'Dramatis Tiga Gim! Ganda Putra Indonesia Bungkam Unggulan Utama dan Melaju ke Partai Puncak',
       subtitle: 'Permainan cepat di depan net dan smash menyilang akurat memastikan tiket final turnamen penutup musim di hadapan ribuan pendukung yang bergemuruh.',
       category: 'olahraga',
-      categoryLabel: 'Olahraga',
+      categoryLabel: 'Olah Raga',
       author: {
         name: 'Dimas Santoso',
         role: 'Reporter Olahraga',
@@ -191,8 +183,8 @@ window.POROSBORNEO_DATA = {
       id: 'ekowisata-raja-ampat',
       title: 'Ekowisata Bahari Bebas Emisi: Kapal Listrik Ramah Terumbu Karang Mulai Mengaspal di Raja Ampat',
       subtitle: 'Inovasi transportasi laut senyap tanpa kebocoran bahan bakar fosil ini dirancang khusus untuk menjaga kelestarian ekosistem laut timur Indonesia.',
-      category: 'gaya-hidup',
-      categoryLabel: 'Gaya Hidup & Travel',
+      category: 'lifestyle',
+      categoryLabel: 'Lifestyle',
       author: {
         name: 'Larasati Dewi',
         role: 'Editor Travel & Lingkungan',
@@ -438,7 +430,7 @@ window.POROSBORNEO_DATA = {
       id: 'ad-anchor-promo',
       advertiser: 'Poros Borneo × Harbolnas Digital',
       badge: 'IKLAN STICKY',
-      text: 'Promo Pembaca Poros Borneo: E-Paper Eksklusif Diskon 50% — Hanya Rp19.000/bulan!',
+      text: 'Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Poros Borneo',
       cta: 'Aktifkan Promo',
       image: 'assets/images/logo-icon.png',
       promoCode: 'PRO50'

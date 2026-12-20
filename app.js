@@ -146,45 +146,49 @@
     };
     citySelect.addEventListener('change', updateWeather);
     updateWeather();
-
-    $('#market-ticker').innerHTML = DATA.marketTicker
-      .map(
-        (m) => `
-        <span class="market-item">
-          <strong>${escapeHtml(m.label)}</strong>
-          <span>${escapeHtml(m.value)}</span>
-          <span class="market-change ${m.up ? 'up' : 'down'}">${escapeHtml(m.change)}</span>
-        </span>
-      `
-      )
-      .join('');
   }
 
   // ---------------- BREAKING NEWS TICKER ----------------
   function renderBreaking() {
-    const item = DATA.breakingNews[state.breakingIndex];
-    $('#breaking-track').innerHTML = `
-      <div class="breaking-item" data-open-article="${escapeHtml(item.id)}">
-        <span class="breaking-cat">${escapeHtml(item.badge)}</span>
-        <span>${escapeHtml(item.text)}</span>
-      </div>
-    `;
+    const list = Array.isArray(DATA.breakingNews) ? DATA.breakingNews : [];
+    const track = $('#breaking-track');
+    if (!track || list.length === 0) return;
+
+    const start = ((state.breakingIndex % list.length) + list.length) % list.length;
+    const ordered = [...list.slice(start), ...list.slice(0, start)];
+    const itemsHtml = ordered
+      .map(
+        (item) => `
+        <div class="breaking-item" data-open-article="${escapeHtml(item.id)}">
+          <span class="breaking-cat">${escapeHtml(item.badge)}</span>
+          <span>${escapeHtml(item.text)}</span>
+          <span class="breaking-sep" aria-hidden="true">•</span>
+        </div>
+      `
+      )
+      .join('');
+
+    // Duplikasi daftar untuk efek running text mulus tanpa putus
+    track.innerHTML = itemsHtml + itemsHtml;
+    const duration = Math.max(22, ordered.length * 9);
+    track.style.setProperty('--ticker-duration', `${duration}s`);
+    track.style.animation = 'none';
+    void track.offsetWidth;
+    track.style.animation = '';
   }
 
   function initBreakingTicker() {
     renderBreaking();
     $('#breaking-prev').addEventListener('click', () => {
+      if (!DATA.breakingNews.length) return;
       state.breakingIndex = (state.breakingIndex - 1 + DATA.breakingNews.length) % DATA.breakingNews.length;
       renderBreaking();
     });
     $('#breaking-next').addEventListener('click', () => {
+      if (!DATA.breakingNews.length) return;
       state.breakingIndex = (state.breakingIndex + 1) % DATA.breakingNews.length;
       renderBreaking();
     });
-    setInterval(() => {
-      state.breakingIndex = (state.breakingIndex + 1) % DATA.breakingNews.length;
-      renderBreaking();
-    }, 6000);
   }
 
   // ---------------- CATEGORIES & FOOTER LINKS ----------------
@@ -192,15 +196,15 @@
     const regObj = (DATA.kalbarRegions || []).find((r) => r.id === state.region);
     $('#category-tabs').innerHTML = DATA.categories
       .map((c) => {
-        if (c.id === 'kalimantan') {
-          const isActive = state.category === 'kalimantan' || state.region !== 'semua';
+        if (c.id === 'daerah') {
+          const isActive = state.category === 'daerah' || state.region !== 'semua';
           const label = state.region !== 'semua' && regObj ? `${c.name}: ${regObj.name}` : c.name;
           return `
             <button
               type="button"
               id="btn-kalbar-dropdown"
               class="cat-tab has-dropdown ${isActive ? 'active' : ''} ${state.kalbarMenuOpen ? 'dropdown-open' : ''}"
-              data-cat="kalimantan"
+              data-cat="daerah"
               aria-haspopup="true"
               aria-expanded="${state.kalbarMenuOpen ? 'true' : 'false'}"
             >
@@ -390,7 +394,13 @@
   function getFilteredArticles() {
     let list = [...DATA.articles];
     if (state.category !== 'semua') {
-      list = list.filter((a) => a.category === state.category);
+      if (state.category === 'daerah') {
+        list = list.filter((a) => a.category === 'daerah' || a.category === 'kalimantan' || Boolean(a.region));
+      } else if (state.category === 'lifestyle') {
+        list = list.filter((a) => a.category === 'lifestyle' || a.category === 'gaya-hidup');
+      } else {
+        list = list.filter((a) => a.category === state.category);
+      }
     }
     if (state.region !== 'semua') {
       list = list.filter((a) => articleMatchesRegion(a, state.region));
@@ -446,7 +456,7 @@
       $('#news-grid').innerHTML = `
         <div class="sidebar-card" style="grid-column: 1 / -1; text-align: center; padding: 36px;">
           <h3>Tidak ada berita yang cocok</h3>
-          <p style="color: var(--text-muted);">Coba kata kunci lain seperti "AI", "QRIS", "MRT", atau reset filter kategori.</p>
+          <p style="color: var(--text-muted);">Belum ada berita pada kategori atau daerah ini, atau coba kata kunci lain.</p>
           <button type="button" class="btn-primary-sm" id="empty-reset-btn">Tampilkan Semua Berita</button>
         </div>
       `;
@@ -1046,7 +1056,7 @@
       if (regBtn) {
         const chosenRegion = regBtn.getAttribute('data-region');
         state.region = chosenRegion;
-        state.category = chosenRegion === 'semua' ? 'kalimantan' : 'semua';
+        state.category = chosenRegion === 'semua' ? 'daerah' : 'semua';
         state.kalbarMenuOpen = false;
         closeArticleModal();
         renderCategories();
@@ -1059,9 +1069,9 @@
       const catBtn = e.target.closest('[data-cat]');
       if (catBtn) {
         const chosenCat = catBtn.getAttribute('data-cat');
-        if (chosenCat === 'kalimantan') {
+        if (chosenCat === 'daerah') {
           state.kalbarMenuOpen = !state.kalbarMenuOpen;
-          if (state.region === 'semua') state.category = 'kalimantan';
+          if (state.region === 'semua') state.category = 'daerah';
           closeArticleModal();
           renderCategories();
           renderRegions();

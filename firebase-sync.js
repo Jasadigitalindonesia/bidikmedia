@@ -51,7 +51,8 @@
       .replace(/bidik\s*media/gi, 'Poros Borneo')
       .replace(/paket\s+langganan\s+poros\s+borneo\s+pro\s*\+\s*/gi, 'Promo Pembaca Poros Borneo: ')
       .replace(/poros\s+borneo\s+pro/gi, 'Poros Borneo')
-      .replace(/kategori\s+(?:nasional|kalimantan(?:\s+barat)*)/gi, 'kategori Kalimantan Barat');
+      .replace(/kategori\s+kalimantan(?:\s+barat)*/gi, 'kategori Daerah')
+      .replace(/(?:diskon\s+)?(?:promo\s+pembaca\s+poros\s+borneo:\s*)?e-paper\s+eksklusif(?:\s+diskon)?\s*50%\s*[—–-]\s*hanya\s+rp\s*19\.000\/bulan!?/gi, 'Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Poros Borneo');
   }
 
   function normalizeArticles(articles) {
@@ -65,13 +66,23 @@
         author.role = normalizeBrandText(author.role);
         if (hadOldEditorial && author.initials === 'RB') author.initials = 'PB';
       }
-      const isOldRegional =
-        a.category === 'nasional' ||
-        ['nasional', 'kalimantan'].includes(String(a.categoryLabel || '').toLowerCase());
+      const isLegacyRegional = ['kalimantan', 'nasional', 'internasional', 'megapolitan'].includes(a.category);
+      const isLegacyLifestyle = a.category === 'gaya-hidup';
+      let nextCat = a.category;
+      let nextLabel = a.categoryLabel;
+      if (isLegacyRegional) {
+        nextCat = 'daerah';
+        nextLabel = 'Daerah';
+      } else if (isLegacyLifestyle) {
+        nextCat = 'lifestyle';
+        nextLabel = 'Lifestyle';
+      } else if (a.category === 'olahraga') {
+        nextLabel = 'Olah Raga';
+      }
       return {
         ...a,
-        category: isOldRegional ? 'kalimantan' : a.category,
-        categoryLabel: isOldRegional ? 'Kalimantan Barat' : a.categoryLabel,
+        category: nextCat,
+        categoryLabel: nextLabel,
         title: normalizeBrandText(a.title),
         subtitle: normalizeBrandText(a.subtitle),
         imageCaption: normalizeBrandText(a.imageCaption),
