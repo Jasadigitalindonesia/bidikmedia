@@ -1,5 +1,5 @@
-// Data lengkap berita, iklan, pasar, opini, polling, dan shorts untuk poros borneo.com
-window.POROSBORNEO_DATA = {
+// Data lengkap berita, iklan, pasar, opini, polling, dan shorts untuk borneokini.com
+window.BORNEOKINI_DATA = {
   weatherCities: [
     { city: 'Pontianak', temp: '31°C', cond: 'Cerah Berawan', icon: '⛅' },
     { city: 'Singkawang', temp: '30°C', cond: 'Cerah', icon: '☀️' },
@@ -65,7 +65,7 @@ window.POROSBORNEO_DATA = {
       views: 48200,
       featured: true,
       image: 'assets/images/hero-smartcity.svg',
-      imageCaption: 'Rangkaian kereta komuter layang melintas di koridor bisnis Jakarta saat senja dengan sistem kendali sinyal pintar. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Rangkaian kereta komuter layang melintas di koridor bisnis Jakarta saat senja dengan sistem kendali sinyal pintar. (Foto: Dok. Borneo Kini)',
       tags: ['Smart City', 'Transportasi Publik', 'MRT Jakarta', 'AI Perkotaan'],
       summaryPoints: [
         'Sistem manajemen sinyal adaptif berbasis AI kini terhubung ke 420 persimpangan utama dan halte transit.',
@@ -99,7 +99,7 @@ window.POROSBORNEO_DATA = {
       featured: false,
       subHero: true,
       image: 'assets/images/news-ai-tech.svg',
-      imageCaption: 'Tim peneliti AI lokal meninjau metrik pelatihan model bahasa besar di laboratorium riset Jakarta Selatan. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Tim peneliti AI lokal meninjau metrik pelatihan model bahasa besar di laboratorium riset Jakarta Selatan. (Foto: Dok. Borneo Kini)',
       tags: ['Kecerdasan Buatan', 'Startup Indonesia', 'Open Source', 'Tech Hub'],
       summaryPoints: [
         'Model bernama "GarudaLLM-v3" mendukung Bahasa Indonesia baku, ragam percakapan gaul, serta 14 bahasa daerah.',
@@ -132,7 +132,7 @@ window.POROSBORNEO_DATA = {
       featured: false,
       subHero: true,
       image: 'assets/images/news-ekonomi.svg',
-      imageCaption: 'Transaksi non-tunai menggunakan kode QR menjadi tulang punggung pembayaran di gerai kopi kekinian hingga pasar kreatif. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Transaksi non-tunai menggunakan kode QR menjadi tulang punggung pembayaran di gerai kopi kekinian hingga pasar kreatif. (Foto: Dok. Borneo Kini)',
       tags: ['QRIS', 'Fintech', 'UMKM', 'Ekonomi Digital'],
       summaryPoints: [
         'Volume transaksi lintas negara melonjak 148% secara tahunan berkat perluasan kerja sama bank sentral mitra.',
@@ -164,7 +164,7 @@ window.POROSBORNEO_DATA = {
       views: 41800,
       featured: false,
       image: 'assets/images/news-olahraga.svg',
-      imageCaption: 'Momen smash keras dalam laga semifinal bulu tangkis yang berlangsung sengit hingga poin kritis. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Momen smash keras dalam laga semifinal bulu tangkis yang berlangsung sengit hingga poin kritis. (Foto: Dok. Borneo Kini)',
       tags: ['Bulu Tangkis', 'Timnas Indonesia', 'Turnamen Dunia', 'Olahraga'],
       summaryPoints: [
         'Pasangan Merah Putih menang 19-21, 21-16, 22-20 dalam laga berdurasi 71 menit.',
@@ -196,7 +196,7 @@ window.POROSBORNEO_DATA = {
       views: 21300,
       featured: false,
       image: 'assets/images/news-nusantara.svg',
-      imageCaption: 'Perairan jernih gugusan karst Raja Ampat yang kini dilayani armada kapal wisata bertenaga surya-listrik. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Perairan jernih gugusan karst Raja Ampat yang kini dilayani armada kapal wisata bertenaga surya-listrik. (Foto: Dok. Borneo Kini)',
       tags: ['Raja Ampat', 'Ekowisata', 'Energi Bersih', 'Travel'],
       summaryPoints: [
         'Armada kapal listrik senyap mengurangi kebisingan bawah air yang mengganggu migrasi biota laut.',
@@ -228,7 +228,7 @@ window.POROSBORNEO_DATA = {
       views: 31700,
       featured: false,
       image: 'assets/images/ad-ev-promo.svg',
-      imageCaption: 'Desain SUV listrik generasi baru dengan baterai produksi dalam negeri yang diuji untuk iklim tropis. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Desain SUV listrik generasi baru dengan baterai produksi dalam negeri yang diuji untuk iklim tropis. (Foto: Dok. Borneo Kini)',
       tags: ['Mobil Listrik', 'Otomotif', 'Baterai EV', 'Energi Hijau'],
       summaryPoints: [
         'Tingkat Komponen Dalam Negeri (TKDN) kendaraan listrik penumpang ditargetkan tembus 60% tahun depan.',
@@ -261,7 +261,7 @@ window.POROSBORNEO_DATA = {
       featured: false,
       isOpinion: true,
       image: 'assets/images/news-ekonomi.svg',
-      imageCaption: 'Ilustrasi ekosistem ekonomi kreatif dan transaksi digital anak muda di pusat kota. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Ilustrasi ekosistem ekonomi kreatif dan transaksi digital anak muda di pusat kota. (Foto: Dok. Borneo Kini)',
       tags: ['Opini', 'Ekonomi Kreatif', 'Gen Z', 'Kewirausahaan'],
       summaryPoints: [
         'Sektor ekonomi kreatif menyumbang pertumbuhan lapangan kerja fleksibel di kota-kota tier kedua.',
@@ -293,7 +293,7 @@ window.POROSBORNEO_DATA = {
       views: 34100,
       featured: false,
       image: 'assets/images/news-ai-tech.svg',
-      imageCaption: 'Tim keamanan siber memantau anomali lalu lintas autentikasi aplikasi keuangan digital. (Foto: Dok. Poros Borneo)',
+      imageCaption: 'Tim keamanan siber memantau anomali lalu lintas autentikasi aplikasi keuangan digital. (Foto: Dok. Borneo Kini)',
       tags: ['Keamanan Siber', 'Anti Penipuan', 'Fintech', 'Literasi Digital'],
       summaryPoints: [
         'Pelaku kejahatan kini meniru suara kerabat dari cuplikan video pendek media sosial dalam hitungan detik.',
@@ -364,8 +364,8 @@ window.POROSBORNEO_DATA = {
       desc: 'Bebas biaya transfer BI-FAST tanpa batas & kartu debit virtual instan.',
       cta: 'Klaim Bonus Rp150Rb',
       image: 'assets/images/news-ekonomi.svg',
-      theme: 'linear-gradient(120deg, #0b1f33 0%, #0d7a77 60%, #0d9488 100%)',
-      promoCode: 'BORNEO150'
+      theme: 'linear-gradient(120deg, #061a33 0%, #0369a1 58%, #0284c7 100%)',
+      promoCode: 'KINI150'
     },
     sidebarMpu: [
       {
@@ -377,8 +377,8 @@ window.POROSBORNEO_DATA = {
         desc: 'Kamera Periskop 200MP + Chipset AI Generasi Baru. Cicilan 0% mulai Rp699rb/bln.',
         cta: 'Lihat Spesifikasi',
         image: 'assets/images/news-ai-tech.svg',
-        accent: '#0d9488',
-        bg: 'linear-gradient(155deg, #0b1f33 0%, #0f766e 60%, #0d9488 100%)',
+        accent: '#0284c7',
+        bg: 'linear-gradient(155deg, #061a33 0%, #0369a1 60%, #0284c7 100%)',
         promoCode: 'AETHERPRO'
       },
       {
@@ -387,11 +387,11 @@ window.POROSBORNEO_DATA = {
         badge: 'IKLAN • PROMO LOKAL',
         kicker: 'FLASH SALE HARI INI',
         title: 'Beli 1 Gratis 1 Cold Brew Arabika Gayo',
-        desc: 'Berlaku di seluruh gerai Pontianak, Banjarmasin, Samarinda, dan Balikpapan khusus pembaca Poros Borneo.',
+        desc: 'Berlaku di seluruh gerai Pontianak, Banjarmasin, Samarinda, dan Balikpapan khusus pembaca Borneo Kini.',
         cta: 'Ambil Voucher',
         image: 'assets/images/hero-smartcity.svg',
-        accent: '#f97316',
-        bg: 'linear-gradient(155deg, #0b1f33 0%, #7c2d12 58%, #ea580c 100%)',
+        accent: '#f94819',
+        bg: 'linear-gradient(155deg, #061a33 0%, #9a3412 58%, #f94819 100%)',
         promoCode: 'NGOPIKINI'
       }
     ],
@@ -428,9 +428,9 @@ window.POROSBORNEO_DATA = {
     },
     stickyBottom: {
       id: 'ad-anchor-promo',
-      advertiser: 'Poros Borneo × Harbolnas Digital',
+      advertiser: 'Borneo Kini × Harbolnas Digital',
       badge: 'IKLAN STICKY',
-      text: 'Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Poros Borneo',
+      text: 'Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Borneo Kini',
       cta: 'Aktifkan Promo',
       image: 'assets/images/logo-icon.png',
       promoCode: 'PRO50'

@@ -1,50 +1,50 @@
 /* =========================================================
-   porosborneo.com — Portal Berita Kalimantan Barat
+   borneokini.com — Portal Berita Kalimantan Barat
    ========================================================= */
 
 :root {
-  --bg: #f1f5f9;
+  --bg: #f3f6fb;
   --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --text: #0b1f33;
+  --surface-alt: #f8fafd;
+  --text: #061a33;
   --text-muted: #334155;
   --text-soft: #64748b;
-  --border: #dbe4ee;
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-soft: rgba(13, 148, 136, 0.1);
-  --accent-orange: #f97316;
-  --accent-orange-hover: #ea580c;
-  --navy: #0b1f33;
-  --navy-dark: #071524;
+  --border: #dde5f0;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-soft: rgba(2, 132, 199, 0.1);
+  --accent-orange: #f94819;
+  --accent-orange-hover: #dc390e;
+  --navy: #061a33;
+  --navy-dark: #041124;
   --success: #047857;
   --danger: #dc2626;
-  --shadow-sm: 0 1px 2px rgba(11, 31, 51, 0.05);
-  --shadow-md: 0 4px 12px rgba(11, 31, 51, 0.09);
-  --shadow-lg: 0 14px 36px rgba(11, 31, 51, 0.18);
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
+  --shadow-sm: 0 2px 6px rgba(6, 26, 51, 0.05);
+  --shadow-md: 0 6px 18px rgba(6, 26, 51, 0.08);
+  --shadow-lg: 0 16px 40px rgba(6, 26, 51, 0.18);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
   --font-sans: Arial, Helvetica, sans-serif;
   --font-serif: Arial, Helvetica, sans-serif;
   --reader-font-size: 17px;
 }
 
 [data-theme="dark"] {
-  --bg: #07131f;
-  --surface: #0e1f30;
-  --surface-alt: #152a3f;
+  --bg: #051122;
+  --surface: #0a1d35;
+  --surface-alt: #102847;
   --text: #f1f5f9;
   --text-muted: #cbd5e1;
   --text-soft: #94a3b8;
-  --border: #1e3a56;
-  --accent: #14b8a6;
-  --accent-hover: #0d9488;
-  --accent-soft: rgba(20, 184, 166, 0.14);
-  --navy: #0d9488;
-  --navy-dark: #0f766e;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --border: #1b3a60;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --navy: #0284c7;
+  --navy-dark: #0369a1;
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
@@ -109,10 +109,10 @@ button {
 
 /* ---------------- UTILITY BAR ---------------- */
 .utility-bar {
-  background: #0b1f33;
+  background: #061a33;
   color: #cbd5e1;
   font-size: 12px;
-  border-bottom: 1px solid #16324f;
+  border-bottom: 1px solid #123157;
 }
 
 .utility-inner {
@@ -143,17 +143,17 @@ button {
 }
 
 .city-select {
-  background: #132a42;
+  background: #0e2847;
   color: #f8fafc;
-  border: 1px solid #234569;
-  border-radius: 3px;
+  border: 1px solid #1e4675;
+  border-radius: 4px;
   padding: 2px 6px;
   font-size: 11.5px;
   font-family: inherit;
 }
 
 .city-select option {
-  background: #0b1f33;
+  background: #061a33;
   color: #f8fafc;
 }
 
@@ -251,22 +251,28 @@ button {
 }
 
 .brand-main-logo {
-  height: 48px;
+  height: 46px;
   width: auto;
-  max-width: min(260px, 60vw);
+  max-width: min(265px, 62vw);
   object-fit: contain;
   display: block;
 }
 
-[data-theme="dark"] .site-header .brand-logo {
-  background: #ffffff;
-  padding: 4px 10px;
-  border-radius: 6px;
+.logo-for-dark {
+  display: none;
+}
+
+[data-theme="dark"] .logo-for-light {
+  display: none;
+}
+
+[data-theme="dark"] .logo-for-dark {
+  display: block;
 }
 
 .brand-icon-img {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
@@ -286,31 +292,31 @@ button {
   white-space: nowrap;
 }
 
-.word-poros {
-  color: #0b1f33;
+.word-primary {
+  color: #061a33;
 }
 
-.word-borneo {
-  color: #0d9488;
+.word-accent {
+  color: #f94819;
 }
 
 .word-com {
-  color: #f97316;
+  color: #061a33;
 }
 
-[data-theme="dark"] .word-poros,
-.footer-logo .word-poros {
+[data-theme="dark"] .word-primary,
+.footer-logo .word-primary {
   color: #ffffff;
 }
 
-[data-theme="dark"] .word-borneo,
-.footer-logo .word-borneo {
-  color: #14b8a6;
+[data-theme="dark"] .word-accent,
+.footer-logo .word-accent {
+  color: #ff5a26;
 }
 
 [data-theme="dark"] .word-com,
 .footer-logo .word-com {
-  color: #fb923c;
+  color: #ffffff;
 }
 
 .brand-sub-line {
@@ -468,10 +474,10 @@ button {
   font-weight: 700;
 }
 
-/* SIGNATURE POROS BORNEO TEAL & NAVY CATEGORY BAR */
+/* SIGNATURE BORNEO KINI NAVY & CYAN-BLUE CATEGORY BAR */
 .category-nav {
   position: relative;
-  background: linear-gradient(90deg, #0b1f33 0%, #0d7a77 52%, #0d9488 100%);
+  background: linear-gradient(90deg, #061a33 0%, #0369a1 52%, #0284c7 100%);
 }
 
 .category-scroll {
@@ -507,8 +513,8 @@ button {
 
 .cat-tab.active {
   background: #ffffff;
-  color: #0b1f33;
-  border-bottom-color: #f97316;
+  color: #061a33;
+  border-bottom-color: #f94819;
 }
 
 .cat-tab.has-dropdown {
@@ -536,8 +542,8 @@ button {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-top: 3px solid #f97316;
-  border-radius: 0 0 6px 6px;
+  border-top: 3px solid #f94819;
+  border-radius: 0 0 8px 8px;
   box-shadow: var(--shadow-lg);
   padding: 10px;
 }
@@ -590,25 +596,25 @@ button {
 .cat-dropdown-item:hover {
   background: var(--accent-soft);
   color: var(--accent);
-  border-color: rgba(13, 148, 136, 0.25);
+  border-color: rgba(2, 132, 199, 0.25);
 }
 
 .cat-dropdown-all.active,
 .cat-dropdown-item.active {
-  background: #f97316;
+  background: #f94819;
   color: #ffffff;
-  border-color: #f97316;
+  border-color: #f94819;
 }
 
 .region-badge {
   display: inline-block;
   font-size: 10.5px;
   font-weight: 700;
-  color: #0b1f33;
-  background: rgba(249, 115, 22, 0.14);
-  border: 1px solid rgba(249, 115, 22, 0.35);
+  color: #061a33;
+  background: rgba(249, 72, 25, 0.12);
+  border: 1px solid rgba(249, 72, 25, 0.35);
   padding: 1px 7px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 [data-theme="dark"] .region-badge {
@@ -635,10 +641,10 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #f97316;
+  background: linear-gradient(135deg, #f94819 0%, #fb7124 100%);
   color: #ffffff;
-  padding: 3px 8px;
-  border-radius: 2px;
+  padding: 3px 9px;
+  border-radius: 4px;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -698,7 +704,7 @@ button {
 }
 
 .breaking-sep {
-  color: #f97316;
+  color: #f94819;
   font-weight: 700;
   margin-left: 12px;
 }
@@ -718,7 +724,7 @@ button {
 }
 
 [data-theme="dark"] .breaking-cat {
-  color: #5eead4;
+  color: #7dd3fc;
 }
 
 .breaking-controls {
@@ -773,9 +779,9 @@ button {
 }
 
 .ad-leaderboard {
-  background: linear-gradient(90deg, #0b1f33 0%, #0d9488 100%);
+  background: linear-gradient(95deg, #061a33 0%, #0369a1 58%, #0284c7 100%);
   color: #ffffff;
-  border-radius: 3px;
+  border-radius: 8px;
   padding: 10px 18px 12px;
   border: 1px solid var(--border);
 }
@@ -855,10 +861,10 @@ button {
 }
 
 .ad-mpu {
-  border-radius: 3px;
+  border-radius: 8px;
   padding: 12px 15px 15px;
   color: #ffffff;
-  background: linear-gradient(160deg, #0b1f33 0%, #0f766e 100%);
+  background: linear-gradient(160deg, #061a33 0%, #0369a1 62%, #0284c7 100%);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -1081,12 +1087,12 @@ button {
 }
 
 .headline-pill {
-  background: #111827;
+  background: #f94819;
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 700;
   padding: 3px 8px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .hero-content {
@@ -1563,19 +1569,20 @@ button {
 
 /* NEWSLETTER */
 .newsletter-card {
-  background: linear-gradient(145deg, #0b1f33 0%, #0f766e 100%);
+  background: linear-gradient(145deg, #061a33 0%, #0369a1 62%, #0284c7 100%);
   color: #ffffff;
-  border-color: #0f766e;
+  border-color: #0369a1;
+  border-radius: 8px;
 }
 
 .newsletter-tag {
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  background: #f97316;
+  background: #f94819;
   color: #ffffff;
   padding: 2px 7px;
-  border-radius: 2px;
+  border-radius: 3px;
   margin-bottom: 6px;
 }
 
@@ -1587,7 +1594,7 @@ button {
 .newsletter-card p {
   margin: 0 0 10px;
   font-size: 12.5px;
-  color: #ccfbf1;
+  color: #e0f2fe;
 }
 
 .newsletter-form {
@@ -1598,7 +1605,7 @@ button {
 
 .newsletter-form input {
   padding: 9px 10px;
-  border-radius: 3px;
+  border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
@@ -1607,7 +1614,7 @@ button {
 }
 
 .newsletter-form input::placeholder {
-  color: #99f6e4;
+  color: #bae6fd;
 }
 
 .btn-primary-full {
@@ -1615,7 +1622,7 @@ button {
   background: var(--accent);
   color: #ffffff;
   border: none;
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 9px;
   font-weight: 700;
   font-size: 13px;
@@ -1623,7 +1630,7 @@ button {
 
 .newsletter-card .btn-primary-full {
   background: #ffffff;
-  color: #0b1f33;
+  color: #061a33;
 }
 
 .btn-outline-full {
@@ -1631,7 +1638,7 @@ button {
   background: transparent;
   color: var(--accent);
   border: 1.5px solid var(--accent);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 8px;
   font-weight: 700;
   font-size: 12.5px;
@@ -1639,7 +1646,7 @@ button {
 
 [data-theme="dark"] .btn-outline-full {
   color: #ffffff;
-  border-color: #2dd4bf;
+  border-color: #38bdf8;
 }
 
 .btn-outline-full:hover {
@@ -1667,10 +1674,10 @@ button {
 
 /* ---------------- FOOTER ---------------- */
 .site-footer {
-  background: #0b1f33;
+  background: #061a33;
   color: #cbd5e1;
   padding-top: 38px;
-  border-top: 4px solid #f97316;
+  border-top: 4px solid #f94819;
 }
 
 .footer-grid {
@@ -1700,7 +1707,7 @@ button {
   width: 34px;
   height: 34px;
   border-radius: 6px;
-  background: #132a42;
+  background: #0e2847;
   color: #e2e8f0;
   display: inline-flex;
   align-items: center;
@@ -1762,7 +1769,7 @@ button {
 }
 
 .footer-bottom {
-  border-top: 1px solid #16324f;
+  border-top: 1px solid #123157;
   padding-block: 14px;
   display: flex;
   justify-content: space-between;
@@ -1779,9 +1786,9 @@ button {
   left: 0;
   right: 0;
   z-index: 45;
-  background: #0b1f33;
+  background: #061a33;
   color: #ffffff;
-  border-top: 2px solid #f97316;
+  border-top: 2px solid #f94819;
 }
 
 .sticky-ad-inner {

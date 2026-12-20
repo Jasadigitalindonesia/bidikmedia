@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  const DATA = window.POROSBORNEO_DATA;
+  const DATA = window.BORNEOKINI_DATA;
 
-  const FB = window.POROSBORNEO_FB;
+  const FB = window.BORNEOKINI_FB;
 
   function loadPersistedContent() {
     try {
@@ -585,17 +585,17 @@
 
     $('#generic-modal-title').textContent = `Promo Mitra: ${adObj.advertiser}`;
     $('#generic-modal-body').innerHTML = `
-      <span class="sponsored-badge" style="margin-bottom:10px;display:inline-block;">PENAWARAN RESMI PEMBACA POROS BORNEO</span>
+      <span class="sponsored-badge" style="margin-bottom:10px;display:inline-block;">PENAWARAN RESMI PEMBACA BORNEO KINI</span>
       <h2 style="margin:6px 0 10px;">${escapeHtml(adObj.title)}</h2>
       <p style="color:var(--text-muted);margin-bottom:18px;">${escapeHtml(adObj.desc || '')}</p>
       <div class="sidebar-card" style="background:var(--surface-alt);margin-bottom:18px;">
         <div style="font-size:12px;color:var(--text-soft);">Kode Promo Eksklusif</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;">
-          <strong style="font-size:22px;letter-spacing:0.06em;color:var(--accent);">${escapeHtml(adObj.promoCode || 'POROSBORNEO')}</strong>
-          <button type="button" class="btn-primary-sm" id="copy-promo-btn" data-code="${escapeHtml(adObj.promoCode || 'POROSBORNEO')}">Salin Kode</button>
+          <strong style="font-size:22px;letter-spacing:0.06em;color:var(--accent);">${escapeHtml(adObj.promoCode || 'BORNEOKINI')}</strong>
+          <button type="button" class="btn-primary-sm" id="copy-promo-btn" data-code="${escapeHtml(adObj.promoCode || 'BORNEOKINI')}">Salin Kode</button>
         </div>
       </div>
-      <p style="font-size:12.5px;color:var(--text-soft);">Halaman pratinjau iklan interaktif ini adalah bagian dari simulasi ekosistem periklanan poros borneo.com.</p>
+      <p style="font-size:12.5px;color:var(--text-soft);">Halaman pratinjau iklan interaktif ini adalah bagian dari simulasi ekosistem periklanan borneokini.com.</p>
     `;
     $('#generic-modal').classList.remove('hidden');
 
@@ -607,7 +607,7 @@
   }
 
   function openMediaKitModal() {
-    $('#generic-modal-title').textContent = 'Pasang Iklan & Media Kit poros borneo.com';
+    $('#generic-modal-title').textContent = 'Pasang Iklan & Media Kit borneokini.com';
     $('#generic-modal-body').innerHTML = `
       <p style="margin-top:0;color:var(--text-muted);">Jangkau <strong>2,4 juta pembaca aktif bulanan</strong> (72% usia 20–42 tahun, urban &amp; melek teknologi) melalui berbagai format iklan berperforma tinggi:</p>
       <div class="rate-card-grid">
@@ -741,7 +741,7 @@
     `;
   }
 
-  const DEFAULT_PAGE_TITLE = 'porosborneo.com — Portal Berita Kalimantan Barat';
+  const DEFAULT_PAGE_TITLE = 'borneokini.com — Portal Berita Kalimantan Barat';
 
   function openArticleModal(articleId, skipPushState) {
     const article = DATA.articles.find((a) => a.id === articleId);
@@ -753,7 +753,7 @@
       !$('#article-page-view').classList.contains('hidden');
     state.activeArticleId = articleId;
     document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
-    document.title = `${article.title} — porosborneo.com`;
+    document.title = `${article.title} — borneokini.com`;
     $('#article-breadcrumb').textContent = article.regionLabel
       ? `Beranda / ${article.categoryLabel} / ${article.regionLabel}`
       : `Beranda / ${article.categoryLabel}`;
@@ -1146,7 +1146,7 @@
         const chosen = pollBtn.getAttribute('data-poll-opt');
         state.pollVote = chosen;
         localStorage.setItem('nk_poll_vote', state.pollVote);
-        if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
+        if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
           const counts = {};
           DATA.poll.options.forEach((o) => {
             let v = o.votes;
@@ -1155,7 +1155,7 @@
             o.votes = v;
             counts[o.id] = v;
           });
-          window.POROSBORNEO_FB.savePollCounts(counts).catch(() => {});
+          window.BORNEOKINI_FB.savePollCounts(counts).catch(() => {});
         }
         renderPoll();
         showToast('Suara Anda dalam polling telah direkam!');
@@ -1199,8 +1199,8 @@
         if (target) {
           target.likes += 1;
           localStorage.setItem('nk_comments', JSON.stringify(state.comments));
-          if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
-            window.POROSBORNEO_FB.saveComments(state.activeArticleId, list).catch(() => {});
+          if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
+            window.BORNEOKINI_FB.saveComments(state.activeArticleId, list).catch(() => {});
           }
           const sec = $('#comments-section');
           if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
@@ -1214,7 +1214,7 @@
         const title = infoLink.getAttribute('data-info');
         openInfoModal(
           title,
-          `${title} — poros borneo.com berkomitmen menjunjung tinggi akurasi, verifikasi berlapis, pemisahan tegas antara konten redaksi dan konten komersial (berlabel Iklan / Bersponsor), serta perlindungan privasi pembaca sesuai Pedoman Media Siber Dewan Pers.`
+          `${title} — borneokini.com berkomitmen menjunjung tinggi akurasi, verifikasi berlapis, pemisahan tegas antara konten redaksi dan konten komersial (berlabel Iklan / Bersponsor), serta perlindungan privasi pembaca sesuai Pedoman Media Siber Dewan Pers.`
         );
       }
     });
@@ -1236,8 +1236,8 @@
           likes: 0
         });
         localStorage.setItem('nk_comments', JSON.stringify(state.comments));
-        if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
-          window.POROSBORNEO_FB.saveComments(state.activeArticleId, state.comments[state.activeArticleId]).catch(() => {});
+        if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
+          window.BORNEOKINI_FB.saveComments(state.activeArticleId, state.comments[state.activeArticleId]).catch(() => {});
         }
         const sec = $('#comments-section');
         if (sec) sec.outerHTML = renderCommentsSection(state.activeArticleId);
@@ -1281,9 +1281,9 @@
   }
 
   function startRealtimeSync() {
-    if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
-      window.POROSBORNEO_FB.seedIfEmpty(DATA).catch(() => {});
-      window.POROSBORNEO_FB.subscribeAll({
+    if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
+      window.BORNEOKINI_FB.seedIfEmpty(DATA).catch(() => {});
+      window.BORNEOKINI_FB.subscribeAll({
         onArticles: (articles) => {
           DATA.articles = articles;
           localStorage.setItem('bm_articles', JSON.stringify(articles));

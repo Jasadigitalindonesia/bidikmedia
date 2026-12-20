@@ -6,7 +6,7 @@
   let activeConfig = null;
 
   function resolveConfig() {
-    const fileCfg = window.POROSBORNEO_FIREBASE_CONFIG || {};
+    const fileCfg = window.BORNEOKINI_FIREBASE_CONFIG || {};
     if (fileCfg.databaseURL && fileCfg.apiKey) {
       return fileCfg;
     }
@@ -45,14 +45,14 @@
   function normalizeBrandText(str) {
     if (typeof str !== 'string' || str.startsWith('data:')) return str;
     return str
-      .replace(/bidikmedia\.com/gi, 'poros borneo.com')
-      .replace(/\bBIDIK150\b/g, 'BORNEO150')
-      .replace(/\bBIDIKMEDIA\b/g, 'POROSBORNEO')
-      .replace(/bidik\s*media/gi, 'Poros Borneo')
-      .replace(/paket\s+langganan\s+poros\s+borneo\s+pro\s*\+\s*/gi, 'Promo Pembaca Poros Borneo: ')
-      .replace(/poros\s+borneo\s+pro/gi, 'Poros Borneo')
+      .replace(/(?:bidikmedia\.com|poros\s*borneo\.com)/gi, 'borneokini.com')
+      .replace(/\b(?:BIDIK150|BORNEO150)\b/g, 'KINI150')
+      .replace(/\b(?:BIDIKMEDIA|POROSBORNEO)\b/g, 'BORNEOKINI')
+      .replace(/(?:bidik\s*media|poros\s*borneo)/gi, 'Borneo Kini')
+      .replace(/paket\s+langganan\s+borneo\s+kini\s+pro\s*\+\s*/gi, 'Promo Pembaca Borneo Kini: ')
+      .replace(/borneo\s+kini\s+pro/gi, 'Borneo Kini')
       .replace(/kategori\s+kalimantan(?:\s+barat)*/gi, 'kategori Daerah')
-      .replace(/(?:diskon\s+)?(?:promo\s+pembaca\s+poros\s+borneo:\s*)?e-paper\s+eksklusif(?:\s+diskon)?\s*50%\s*[—–-]\s*hanya\s+rp\s*19\.000\/bulan!?/gi, 'Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Poros Borneo');
+      .replace(/(?:diskon\s+)?(?:promo\s+pembaca\s+borneo\s+kini:\s*)?e-paper\s+eksklusif(?:\s+diskon)?\s*50%\s*[—–-]\s*hanya\s+rp\s*19\.000\/bulan!?/gi, 'Ikuti Liputan Terkini Kalimantan Barat & Buletin Resmi Borneo Kini');
   }
 
   function normalizeArticles(articles) {
@@ -61,10 +61,10 @@
       if (!a || typeof a !== 'object') return a;
       const author = a.author ? { ...a.author } : null;
       if (author) {
-        const hadOldEditorial = /redaksi\s+bidik\s*media/i.test(author.name || '');
+        const hadOldEditorial = /redaksi\s+(?:bidik\s*media|poros\s*borneo)/i.test(author.name || '');
         author.name = normalizeBrandText(author.name);
         author.role = normalizeBrandText(author.role);
-        if (hadOldEditorial && author.initials === 'RB') author.initials = 'PB';
+        if (hadOldEditorial && (author.initials === 'RB' || author.initials === 'PB')) author.initials = 'BK';
       }
       const isLegacyRegional = ['kalimantan', 'nasional', 'internasional', 'megapolitan'].includes(a.category);
       const isLegacyLifestyle = a.category === 'gaya-hidup';
@@ -248,7 +248,7 @@
     return true;
   }
 
-  window.POROSBORNEO_FB = {
+  window.BORNEOKINI_FB = {
     resolveConfig,
     isConfigured,
     init,

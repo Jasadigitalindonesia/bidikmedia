@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA = window.POROSBORNEO_DATA;
+  const DATA = window.BORNEOKINI_DATA;
   const DEFAULT_SNAPSHOT = JSON.parse(
     JSON.stringify({
       articles: DATA.articles,
@@ -73,7 +73,7 @@
     localStorage.setItem('nk_theme', state.theme);
   }
 
-  const FB = window.POROSBORNEO_FB;
+  const FB = window.BORNEOKINI_FB;
 
   function loadPersistedContent() {
     try {
@@ -168,8 +168,8 @@
     localStorage.setItem('bm_breaking', JSON.stringify(DATA.breakingNews));
     localStorage.setItem('bm_ads', JSON.stringify(getAdsPayload()));
     pushStateToServer();
-    if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
-      window.POROSBORNEO_FB.savePortalState({
+    if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
+      window.BORNEOKINI_FB.savePortalState({
         articles: DATA.articles,
         breakingNews: DATA.breakingNews,
         ads: getAdsPayload()
@@ -183,7 +183,7 @@
   function updateFirebaseStatusUI(connected) {
     const pill = $('#fb-status-pill');
     const bannerText = $('#fb-config-status-text');
-    const configured = window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured();
+    const configured = window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured();
     if (!configured) {
       if (pill) {
         pill.textContent = '💾 Mode Lokal (Belum Firebase)';
@@ -206,7 +206,7 @@
   }
 
   function fillFirebaseForm() {
-    const cfg = (window.POROSBORNEO_FB && window.POROSBORNEO_FB.resolveConfig()) || {};
+    const cfg = (window.BORNEOKINI_FB && window.BORNEOKINI_FB.resolveConfig()) || {};
     $('#fb-apiKey').value = cfg.apiKey || '';
     $('#fb-databaseURL').value = cfg.databaseURL || '';
     $('#fb-authDomain').value = cfg.authDomain || '';
@@ -218,13 +218,13 @@
   }
 
   function startAdminFirebaseSync() {
-    if (!window.POROSBORNEO_FB || !window.POROSBORNEO_FB.isConfigured()) {
+    if (!window.BORNEOKINI_FB || !window.BORNEOKINI_FB.isConfigured()) {
       updateFirebaseStatusUI(fbConnected);
       syncFromServerApi();
       return;
     }
-    window.POROSBORNEO_FB.seedIfEmpty(DATA).catch(() => {});
-    window.POROSBORNEO_FB.subscribeAll({
+    window.BORNEOKINI_FB.seedIfEmpty(DATA).catch(() => {});
+    window.BORNEOKINI_FB.subscribeAll({
       onArticles: (articles) => {
         DATA.articles = articles;
         localStorage.setItem('bm_articles', JSON.stringify(articles));
@@ -474,7 +474,7 @@
 
       const userMatch =
         user === creds.username.toLowerCase() ||
-        (creds.username === 'admin' && user === 'admin@porosborneo.com');
+        (creds.username === 'admin' && user === 'admin@borneokini.com');
       const passMatch = hashPass(pass) === creds.hash;
 
       if (!userMatch || !passMatch) {
@@ -592,11 +592,11 @@
       const regObj = (DATA.kalbarRegions || []).find((r) => r.id === regionId);
       const regionLabel = regObj && regionId !== 'semua' ? regObj.name : '';
       const readTime = Math.max(1, Number($('#post-readtime').value) || 4);
-      const authorName = $('#post-author').value.trim() || 'Redaksi Poros Borneo';
+      const authorName = $('#post-author').value.trim() || 'Redaksi Borneo Kini';
       const authorRole = $('#post-role').value.trim() || 'Jurnalis';
       const image = $('#post-image-url').value.trim() || 'assets/images/news-ai-tech.svg';
       const imageCaption =
-        $('#post-image-caption').value.trim() || `Ilustrasi ${title}. (Foto: Dok. Poros Borneo)`;
+        $('#post-image-caption').value.trim() || `Ilustrasi ${title}. (Foto: Dok. Borneo Kini)`;
       const summaryLines = $('#post-summary-points')
         .value.split('\n')
         .map((s) => s.trim())
@@ -666,8 +666,8 @@
         author: {
           name: authorName,
           role: authorRole,
-          initials: initials || 'PB',
-          color: catObj.color || '#e11d48'
+          initials: initials || 'BK',
+          color: catObj.color || '#0d9488'
         },
         publishedAt: existingArticle ? existingArticle.publishedAt : nowStr,
         readTime,
@@ -676,7 +676,7 @@
         isOpinion,
         image,
         imageCaption,
-        tags: tags.length > 0 ? tags : [catObj.name, 'Poros Borneo'],
+        tags: tags.length > 0 ? tags : [catObj.name, 'Borneo Kini'],
         summaryPoints:
           summaryLines.length > 0
             ? summaryLines
@@ -769,8 +769,8 @@
       if (state.comments[articleId]) {
         state.comments[articleId] = state.comments[articleId].filter((c) => c.id !== commentId);
         localStorage.setItem('nk_comments', JSON.stringify(state.comments));
-        if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
-          window.POROSBORNEO_FB.saveAllComments(state.comments).catch(() => {});
+        if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
+          window.BORNEOKINI_FB.saveAllComments(state.comments).catch(() => {});
         }
         renderCommentsModerator();
         showToast('Komentar dihapus.');
@@ -782,7 +782,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'poros-borneo-articles.json';
+      a.download = 'borneokini-articles.json';
       a.click();
       URL.revokeObjectURL(url);
       showToast('File JSON berita berhasil diunduh!');
@@ -798,8 +798,8 @@
       if (window.location.protocol !== 'file:') {
         fetch('/api/state', { method: 'DELETE' }).catch(() => {});
       }
-      if (window.POROSBORNEO_FB && window.POROSBORNEO_FB.isConfigured()) {
-        window.POROSBORNEO_FB.forceSeed(DEFAULT_SNAPSHOT).catch(() => {});
+      if (window.BORNEOKINI_FB && window.BORNEOKINI_FB.isConfigured()) {
+        window.BORNEOKINI_FB.forceSeed(DEFAULT_SNAPSHOT).catch(() => {});
       }
       renderManageList();
       fillAdsForm();
@@ -884,18 +884,18 @@
         return;
       }
       localStorage.setItem('bm_firebase_config', JSON.stringify(cfg));
-      window.POROSBORNEO_FIREBASE_CONFIG = cfg;
+      window.BORNEOKINI_FIREBASE_CONFIG = cfg;
       showToast('Konfigurasi disimpan! Menghubungkan ke Firebase... (Download firebase-config.js untuk GitHub)');
       startAdminFirebaseSync();
     });
 
     $('#btn-fb-seed').addEventListener('click', async () => {
-      if (!window.POROSBORNEO_FB || !window.POROSBORNEO_FB.isConfigured()) {
+      if (!window.BORNEOKINI_FB || !window.BORNEOKINI_FB.isConfigured()) {
         showToast('Simpan konfigurasi Firebase terlebih dahulu.');
         return;
       }
       try {
-        await window.POROSBORNEO_FB.forceSeed(DATA);
+        await window.BORNEOKINI_FB.forceSeed(DATA);
         showToast('Seluruh berita, iklan & komentar saat ini berhasil dikirim ke Firebase!');
       } catch (err) {
         showToast('Gagal mengirim ke Firebase. Cek Database URL & Rules di Firebase Console.');
@@ -905,8 +905,8 @@
     $('#btn-fb-download').addEventListener('click', () => {
       const cfg = collectFirebaseFormConfig();
       const content =
-        '// Konfigurasi Firebase Realtime Database untuk poros borneo.com\n' +
-        'window.POROSBORNEO_FIREBASE_CONFIG = ' +
+        '// Konfigurasi Firebase Realtime Database untuk borneokini.com\n' +
+        'window.BORNEOKINI_FIREBASE_CONFIG = ' +
         JSON.stringify(cfg, null, 2) +
         ';\n';
       const blob = new Blob([content], { type: 'application/javascript' });

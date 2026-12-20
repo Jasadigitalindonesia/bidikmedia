@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin Redaksi — poros borneo.com</title>
+  <title>Panel Admin Redaksi — borneokini.com</title>
   <link rel="icon" type="image/png" href="assets/images/logo-icon.png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
@@ -16,9 +16,9 @@
     }
 
     .admin-topbar {
-      background: #0b1f33;
+      background: #061a33;
       color: #ffffff;
-      border-bottom: 2px solid #0d9488;
+      border-bottom: 2px solid #0284c7;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -126,7 +126,7 @@
     .admin-nav-btn.active {
       background: var(--accent-soft);
       color: var(--accent);
-      border-color: rgba(13, 148, 136, 0.3);
+      border-color: rgba(2, 132, 199, 0.35);
     }
 
     .admin-workspace {
@@ -296,7 +296,8 @@
     <div class="admin-login-card">
       <div class="login-head">
         <div class="brand-logo" style="justify-content:center;margin-bottom:8px;">
-          <img src="assets/images/logo-porosborneo.png" alt="porosborneo.com — Portal Berita Kalimantan Barat" class="brand-main-logo" />
+          <img src="assets/images/logo-borneokini.png" alt="borneokini.com — Portal Berita Kalimantan Barat" class="brand-main-logo logo-for-light" />
+          <img src="assets/images/logo-borneokini-dark.png" alt="borneokini.com — Portal Berita Kalimantan Barat" class="brand-main-logo logo-for-dark" />
         </div>
         <span class="admin-badge">PORTAL REDAKSI KALIMANTAN BARAT</span>
         <h1>Login Admin</h1>
@@ -335,14 +336,8 @@
   <header class="admin-topbar hidden" id="admin-topbar">
     <div class="admin-topbar-inner">
       <div class="admin-brand">
-        <img src="assets/images/logo-icon.png" alt="Poros Borneo Logo" class="brand-icon-img" style="width:40px;height:40px;" />
-        <div>
-          <div class="admin-brand-title" style="display:flex;align-items:center;gap:8px;">
-            <span><span style="color:#ffffff;">poros</span><span style="color:#14b8a6;">borneo</span><span style="color:#f97316;">.com</span></span>
-            <span class="admin-badge">ADMIN REDAKSI</span>
-          </div>
-          <div style="font-size:11px;color:#94a3b8;letter-spacing:0.06em;">PORTAL BERITA KALIMANTAN BARAT • MANAJEMEN KONTEN</div>
-        </div>
+        <img src="assets/images/logo-borneokini-dark.png" alt="borneokini.com — Portal Berita Kalimantan Barat" class="brand-main-logo" style="height:38px;" />
+        <span class="admin-badge">ADMIN REDAKSI</span>
       </div>
 
       <div class="admin-topbar-actions">
@@ -389,7 +384,7 @@
         <div class="admin-section-head">
           <div>
             <h1 id="compose-heading">Tulis &amp; Publikasikan Berita Baru</h1>
-            <span style="font-size:13px;color:var(--text-soft);">Berita yang dipublikasikan langsung tampil di halaman utama portal poros borneo.com.</span>
+            <span style="font-size:13px;color:var(--text-soft);">Berita yang dipublikasikan langsung tampil di halaman utama portal borneokini.com.</span>
           </div>
           <button type="button" class="btn-ghost-sm hidden" id="admin-cancel-edit">✕ Batal Mode Edit</button>
         </div>
@@ -424,7 +419,7 @@
 
             <div class="form-field">
               <label for="post-author">Nama Penulis *</label>
-              <input type="text" id="post-author" value="Redaksi Poros Borneo" required />
+              <input type="text" id="post-author" value="Redaksi Borneo Kini" required />
             </div>
 
             <div class="form-field">
@@ -462,7 +457,7 @@
 
             <div class="form-field span-2">
               <label for="post-image-caption">Keterangan Foto (Caption)</label>
-              <input type="text" id="post-image-caption" placeholder="Contoh: Suasana peluncuran layanan di Pontianak. (Foto: Dok. Poros Borneo)" />
+              <input type="text" id="post-image-caption" placeholder="Contoh: Suasana peluncuran layanan di Pontianak. (Foto: Dok. Borneo Kini)" />
             </div>
 
             <div class="form-field span-2">
