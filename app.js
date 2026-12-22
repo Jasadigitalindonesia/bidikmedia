@@ -109,8 +109,10 @@
   // ---------------- THEME & AD-FREE ----------------
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
-    $('#theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-    $('#theme-text').textContent = state.theme === 'dark' ? 'Terang' : 'Gelap';
+    const themeIcon = $('#theme-icon');
+    const themeText = $('#theme-text');
+    if (themeIcon) themeIcon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    if (themeText) themeText.textContent = state.theme === 'dark' ? 'Terang' : 'Gelap';
     localStorage.setItem('nk_theme', state.theme);
   }
 
@@ -124,28 +126,33 @@
     renderNewsGrid();
   }
 
-  // ---------------- TOP BAR: DATE, WEATHER, MARKET ----------------
+  // ---------------- TOP BAR: DATE, WEATHER ----------------
   function initTopBars() {
-    const now = new Date();
-    const formatted = new Intl.DateTimeFormat('id-ID', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(now);
-    $('#live-date').textContent = formatted;
+    const liveDate = $('#live-date');
+    if (liveDate) {
+      const now = new Date();
+      liveDate.textContent = new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now);
+    }
 
     const citySelect = $('#city-select');
-    citySelect.innerHTML = DATA.weatherCities
-      .map((w) => `<option value="${escapeHtml(w.city)}">${escapeHtml(w.city)}</option>`)
-      .join('');
+    const weatherDisplay = $('#weather-display');
+    if (citySelect && weatherDisplay) {
+      citySelect.innerHTML = DATA.weatherCities
+        .map((w) => `<option value="${escapeHtml(w.city)}">${escapeHtml(w.city)}</option>`)
+        .join('');
 
-    const updateWeather = () => {
-      const selected = DATA.weatherCities.find((w) => w.city === citySelect.value) || DATA.weatherCities[0];
-      $('#weather-display').textContent = `${selected.icon} ${selected.temp} ${selected.cond}`;
-    };
-    citySelect.addEventListener('change', updateWeather);
-    updateWeather();
+      const updateWeather = () => {
+        const selected = DATA.weatherCities.find((w) => w.city === citySelect.value) || DATA.weatherCities[0];
+        weatherDisplay.textContent = `${selected.icon} ${selected.temp} ${selected.cond}`;
+      };
+      citySelect.addEventListener('change', updateWeather);
+      updateWeather();
+    }
   }
 
   // ---------------- BREAKING NEWS TICKER ----------------
@@ -300,7 +307,7 @@
       .map(
         (a, idx) => `
         <li class="trending-item" data-open-article="${escapeHtml(a.id)}">
-          <span class="trending-rank">${idx + 1}</span>
+          <span class="trending-rank">${String(idx + 1).padStart(2, '0')}</span>
           <div>
             <div class="trending-title">${escapeHtml(a.title)}</div>
             <div class="trending-meta">${escapeHtml(a.categoryLabel)} • ${(a.views / 1000).toFixed(1)}rb dibaca</div>
@@ -311,11 +318,10 @@
       .join('');
 
     const heroSection = $('#hero-section');
-    const shortsSection = $('#shorts-section');
-    const isDefaultHome = state.category === 'semua' && state.region === 'semua' && !state.search.trim();
+    const isDefaultHome =
+      !state.activeArticleId && state.category === 'semua' && state.region === 'semua' && !state.search.trim();
 
-    heroSection.classList.toggle('hidden', !isDefaultHome);
-    shortsSection.classList.toggle('hidden', !isDefaultHome);
+    if (heroSection) heroSection.classList.toggle('hidden', !isDefaultHome);
 
     if (!isDefaultHome) return;
 
@@ -426,9 +432,9 @@
   function renderFilterStatus(count) {
     const bar = $('#filter-status-bar');
     const q = state.search.trim();
-    if (state.category === 'semua' && state.region === 'semua' && !q) {
+    if (state.activeArticleId || (state.category === 'semua' && state.region === 'semua' && !q)) {
       bar.classList.add('hidden');
-      $('#feed-title').textContent = 'Berita Terbaru';
+      if (!state.activeArticleId) $('#feed-title').textContent = 'Berita Terbaru';
       return;
     }
     const catObj = DATA.categories.find((c) => c.id === state.category);
@@ -466,8 +472,7 @@
     }
 
     const cardsHtml = [];
-    list.forEach((a, idx) => {
-      const isSaved = state.bookmarks.includes(a.id);
+    list.forEach((a) => {
       const commentCount = (state.comments[a.id] || []).length;
 
       cardsHtml.push(`
@@ -481,12 +486,6 @@
                 <span class="cat-pill">${escapeHtml(a.categoryLabel)}</span>
                 ${a.regionLabel ? `<span class="region-badge">${escapeHtml(a.regionLabel)}</span>` : ''}
               </div>
-              <button
-                type="button"
-                class="bookmark-icon-btn ${isSaved ? 'saved' : ''}"
-                data-toggle-bookmark="${escapeHtml(a.id)}"
-                title="Simpan artikel"
-              >${isSaved ? 'Tersimpan' : 'Simpan'}</button>
             </div>
             <h3 class="news-card-title" data-open-article="${escapeHtml(a.id)}">${escapeHtml(a.title)}</h3>
             <p class="news-card-excerpt">${escapeHtml(a.subtitle)}</p>
@@ -497,30 +496,6 @@
           </div>
         </article>
       `);
-
-      // Inject In-Feed Native Advertorial after the 2nd article when ads are enabled
-      if (idx === 1 && !state.adFree) {
-        const nat = DATA.ads.nativeFeed;
-        cardsHtml.push(`
-          <article class="news-card is-sponsored" data-open-ad="nativeFeed">
-            <div class="news-thumb">
-              <img src="${escapeHtml(nat.image)}" alt="${escapeHtml(nat.title)}" />
-            </div>
-            <div class="news-card-body">
-              <div class="news-card-top">
-                <span class="sponsored-badge">${escapeHtml(nat.badge)}</span>
-                <span style="font-size:11.5px;color:var(--text-soft);font-weight:700;">${escapeHtml(nat.advertiser)}</span>
-              </div>
-              <h3 class="news-card-title">${escapeHtml(nat.title)}</h3>
-              <p class="news-card-excerpt">${escapeHtml(nat.desc)}</p>
-              <div class="meta-row">
-                <span style="color:var(--accent);font-weight:700;">${escapeHtml(nat.cta)} →</span>
-                <span>Kode: ${escapeHtml(nat.promoCode)}</span>
-              </div>
-            </div>
-          </article>
-        `);
-      }
     });
 
     $('#news-grid').innerHTML = cardsHtml.join('');
@@ -528,7 +503,9 @@
 
   // ---------------- LIVE POLLING ----------------
   function renderPoll() {
-    $('#poll-question').textContent = DATA.poll.question;
+    const qEl = $('#poll-question');
+    if (!qEl) return;
+    qEl.textContent = DATA.poll.question;
     const total = DATA.poll.options.reduce((acc, o) => acc + o.votes + (state.pollVote === o.id ? 1 : 0), 0);
     $('#poll-total-votes').textContent = `${total.toLocaleString('id-ID')} suara`;
 
@@ -656,7 +633,8 @@
 
   // ---------------- BOOKMARKS & DRAWER ----------------
   function updateBookmarkUI() {
-    $('#saved-count').textContent = String(state.bookmarks.length);
+    const savedCountEl = $('#saved-count');
+    if (savedCountEl) savedCountEl.textContent = String(state.bookmarks.length);
     localStorage.setItem('nk_bookmarks', JSON.stringify(state.bookmarks));
     renderNewsGrid();
     renderSavedDrawer();
@@ -679,6 +657,7 @@
 
   function renderSavedDrawer() {
     const listEl = $('#saved-drawer-list');
+    if (!listEl) return;
     if (state.bookmarks.length === 0) {
       listEl.innerHTML = `<p style="color:var(--text-soft);text-align:center;margin-top:24px;">Belum ada artikel tersimpan. Klik tombol 🔖 Simpan pada berita mana saja.</p>`;
       return;
@@ -703,19 +682,24 @@
 
   // ---------------- ARTICLE READER MODAL ----------------
   function updateModalBookmarkBtn(articleId) {
+    const btn = $('#modal-bookmark-btn');
+    if (!btn) return;
     const saved = state.bookmarks.includes(articleId);
-    $('#modal-bookmark-btn').textContent = saved ? '🔖 Tersimpan' : '🔖 Simpan';
+    btn.textContent = saved ? 'Tersimpan' : 'Simpan';
   }
 
   function renderCommentsSection(articleId) {
     const list = state.comments[articleId] || [];
     return `
       <section class="comments-section" id="comments-section">
-        <h3>Komentar Pembaca (${list.length})</h3>
+        <h3>Komentar (${list.length})</h3>
         <form class="comment-form" id="article-comment-form">
-          <input type="text" id="comment-author-input" placeholder="Nama Anda" required />
-          <textarea id="comment-text-input" rows="3" placeholder="Tulis tanggapan yang konstruktif..." required></textarea>
-          <button type="submit" class="btn-primary-sm" style="align-self:flex-start;">Kirim Komentar</button>
+          <div class="comment-form-row">
+            <input type="text" id="comment-author-input" placeholder="Nama Anda" required />
+            <input type="email" id="comment-email-input" placeholder="Email (opsional)" />
+          </div>
+          <textarea id="comment-text-input" rows="3" placeholder="Tulis komentar yang sopan dan relevan..." required></textarea>
+          <button type="submit" class="btn-primary-sm" style="align-self:flex-start;">KIRIM KOMENTAR</button>
         </form>
         <div id="comments-list">
           ${
@@ -759,30 +743,12 @@
       : `Beranda / ${article.categoryLabel}`;
     updateModalBookmarkBtn(articleId);
 
-    const inAd = DATA.ads.inArticle;
     const paragraphsHtml = article.body
-      .map((p, idx) => {
-        const para = `<p>${escapeHtml(p)}</p>`;
-        if (idx === 1) {
-          return (
-            para +
-            `
-            <div class="ad-in-article" data-open-ad="inArticle" style="cursor:pointer;">
-              <div>
-                <span class="ad-label">${escapeHtml(inAd.badge)}</span>
-                <h4>${escapeHtml(inAd.title)}</h4>
-                <p>${escapeHtml(inAd.desc)} • <strong>${escapeHtml(inAd.advertiser)}</strong></p>
-              </div>
-              <button type="button" class="ad-cta-btn">${escapeHtml(inAd.cta)}</button>
-            </div>
-          `
-          );
-        }
-        return para;
-      })
+      .map((p) => `<p>${escapeHtml(p)}</p>`)
       .join('');
 
-    const related = DATA.articles.filter((a) => a.id !== article.id).slice(0, 2);
+    const related = DATA.articles.filter((a) => a.id !== article.id).slice(0, 4);
+    const midAd = DATA.ads.midBanner || DATA.ads.topLeaderboard;
 
     $('#article-reader-body').innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -792,19 +758,13 @@
       <h1 class="reader-title" id="article-modal-title">${escapeHtml(article.title)}</h1>
       <p class="reader-subtitle">${escapeHtml(article.subtitle)}</p>
 
-      <div class="reader-meta-bar">
-        <div class="author-inline">
-          <span class="avatar-dot" style="background:${escapeHtml(article.author.color)}">${escapeHtml(article.author.initials)}</span>
-          <div>
-            <div style="font-weight:700;color:var(--text);">${escapeHtml(article.author.name)}</div>
-            <div style="font-size:12px;color:var(--text-soft);">${escapeHtml(article.author.role)} • ${escapeHtml(article.publishedAt)} • ${article.readTime} mnt baca</div>
-          </div>
-        </div>
-        <div class="share-row">
-          <button type="button" class="share-btn" data-share="copy">🔗 Salin Link</button>
-          <button type="button" class="share-btn" data-share="wa">WhatsApp</button>
-          <button type="button" class="share-btn" data-share="x">Bagikan ke 𝕏</button>
-        </div>
+      <div class="reader-byline">
+        <span class="avatar-dot" style="background:${escapeHtml(article.author.color)}">${escapeHtml(article.author.initials)}</span>
+        <strong>${escapeHtml(article.author.name)}</strong>
+        <span>•</span>
+        <span>${escapeHtml(article.publishedAt)}</span>
+        <span>•</span>
+        <span>${article.readTime} mnt baca</span>
       </div>
 
       <div class="reader-hero-img">
@@ -812,24 +772,42 @@
       </div>
       <div class="reader-caption">${escapeHtml(article.imageCaption)}</div>
 
-      <div class="ai-summary-box">
-        <h4>Ringkasan Cepat (3 Poin Penting)</h4>
-        <ul>
-          ${article.summaryPoints.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
-        </ul>
-      </div>
-
       <div class="reader-body">
         ${paragraphsHtml}
         <blockquote class="reader-quote">“${escapeHtml(article.quote)}”</blockquote>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;">
+      <div class="reader-share-bar">
+        <span class="reader-share-label">Bagikan:</span>
+        <button type="button" class="share-pill-btn share-fb" data-share="fb">Facebook</button>
+        <button type="button" class="share-pill-btn share-wa" data-share="wa">WhatsApp</button>
+        <button type="button" class="share-pill-btn share-x" data-share="x">𝕏 / Twitter</button>
+        <button type="button" class="share-pill-btn share-copy" data-share="copy">Salin Link</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
         ${article.tags.map((t) => `<span class="btn-ghost-sm" data-tag-search="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('')}
       </div>
 
-      <div style="margin-top:28px;">
-        <h3 style="margin-bottom:12px;">Baca Juga</h3>
+      ${
+        midAd
+          ? `
+        <div class="reader-ad-box" data-open-ad="midBanner">
+          <div>
+            <span class="ad-label">${escapeHtml(midAd.badge || 'IKLAN')}</span>
+            <h4>${escapeHtml(midAd.title)}</h4>
+            <p>${escapeHtml(midAd.desc || '')}</p>
+          </div>
+          <button type="button" class="ad-cta-btn">${escapeHtml(midAd.cta || 'Selengkapnya')}</button>
+        </div>
+      `
+          : ''
+      }
+
+      ${renderCommentsSection(articleId)}
+
+      <div class="related-section">
+        <h3 class="related-section-head">BERITA TERKAIT</h3>
         <div class="related-grid">
           ${related
             .map(
@@ -848,19 +826,22 @@
             .join('')}
         </div>
       </div>
-
-      ${renderCommentsSection(articleId)}
     `;
 
-    const portalBreaking = document.querySelector('.breaking-bar');
-    if (portalBreaking) portalBreaking.classList.add('hidden');
     const topAd = $('#slot-top-leaderboard');
     if (topAd) topAd.classList.add('hidden');
-    const mainPortal = $('#main-content');
-    if (mainPortal) mainPortal.classList.add('hidden');
+    const filterBar = $('#filter-status-bar');
+    if (filterBar) filterBar.classList.add('hidden');
+    const heroSec = $('#hero-section');
+    if (heroSec) heroSec.classList.add('hidden');
+    const midBannerSec = $('#slot-mid-banner');
+    if (midBannerSec) midBannerSec.classList.add('hidden');
+    const feedSec = $('#feed-section');
+    if (feedSec) feedSec.classList.add('hidden');
     const pageView = $('#article-page-view');
     if (pageView) pageView.classList.remove('hidden');
-    $('#saved-drawer-backdrop').classList.add('hidden');
+    const savedBackdrop = $('#saved-drawer-backdrop');
+    if (savedBackdrop) savedBackdrop.classList.add('hidden');
 
     if (!skipPushState && window.history && window.history.pushState) {
       const targetUrl = `${window.location.pathname}?artikel=${encodeURIComponent(articleId)}`;
@@ -876,13 +857,15 @@
   function closeArticleModal(skipPushState) {
     const pageView = $('#article-page-view');
     if (pageView) pageView.classList.add('hidden');
-    const portalBreaking = document.querySelector('.breaking-bar');
-    if (portalBreaking) portalBreaking.classList.remove('hidden');
     const topAd = $('#slot-top-leaderboard');
     if (topAd) topAd.classList.remove('hidden');
-    const mainPortal = $('#main-content');
-    if (mainPortal) mainPortal.classList.remove('hidden');
+    const midBannerSec = $('#slot-mid-banner');
+    if (midBannerSec) midBannerSec.classList.remove('hidden');
+    const feedSec = $('#feed-section');
+    if (feedSec) feedSec.classList.remove('hidden');
     state.activeArticleId = null;
+    renderHeroAndTrending();
+    renderFilterStatus(getFilteredArticles().length);
     document.title = DEFAULT_PAGE_TITLE;
 
     if (!skipPushState && window.history && window.history.pushState && window.location.search.includes('artikel=')) {
@@ -907,10 +890,13 @@
 
   // ---------------- EVENT WIRING ----------------
   function bindEvents() {
-    $('#btn-theme-toggle').addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-    });
+    const themeToggleBtn = $('#btn-theme-toggle');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+    }
 
     const adFreeBtn = $('#btn-adfree-toggle');
     if (adFreeBtn) {
@@ -956,7 +942,8 @@
           renderRegions();
         }
         $('#generic-modal').classList.add('hidden');
-        $('#saved-drawer-backdrop').classList.add('hidden');
+        const savedBackdrop = $('#saved-drawer-backdrop');
+        if (savedBackdrop) savedBackdrop.classList.add('hidden');
       }
     });
 
@@ -971,52 +958,40 @@
     $('#btn-reset-filters').addEventListener('click', resetFilters);
 
     // Ad Rotate & Ad CTAs
-    $('#btn-rotate-mpu').addEventListener('click', () => {
-      state.mpuIndex = (state.mpuIndex + 1) % DATA.ads.sidebarMpu.length;
-      renderMpuAd();
-    });
+    const rotateMpuBtn = $('#btn-rotate-mpu');
+    if (rotateMpuBtn) {
+      rotateMpuBtn.addEventListener('click', () => {
+        state.mpuIndex = (state.mpuIndex + 1) % DATA.ads.sidebarMpu.length;
+        renderMpuAd();
+      });
+    }
     setInterval(() => {
       state.mpuIndex = (state.mpuIndex + 1) % DATA.ads.sidebarMpu.length;
       renderMpuAd();
     }, 12000);
 
-    $('#ad-top-cta').addEventListener('click', () => openAdPromoModal('topLeaderboard'));
-    $('#ad-mpu-cta').addEventListener('click', () => openAdPromoModal('sidebarMpu'));
-    $('#ad-mid-cta').addEventListener('click', () => openAdPromoModal('midBanner'));
-    $('#ad-sticky-cta').addEventListener('click', () => openAdPromoModal('stickyBottom'));
+    if ($('#ad-top-cta')) $('#ad-top-cta').addEventListener('click', () => openAdPromoModal('topLeaderboard'));
+    if ($('#ad-mpu-cta')) $('#ad-mpu-cta').addEventListener('click', () => openAdPromoModal('sidebarMpu'));
+    if ($('#ad-mid-cta')) $('#ad-mid-cta').addEventListener('click', () => openAdPromoModal('midBanner'));
+    if ($('#ad-sticky-cta')) $('#ad-sticky-cta').addEventListener('click', () => openAdPromoModal('stickyBottom'));
 
-    // Media Kit & Newsletter Triggers
-    $('#btn-open-mediakit').addEventListener('click', openMediaKitModal);
+    // Media Kit Triggers
+    const openMediakitBtn = $('#btn-open-mediakit');
+    if (openMediakitBtn) openMediakitBtn.addEventListener('click', openMediaKitModal);
     const sidebarMediakitBtn = $('#btn-sidebar-mediakit');
     if (sidebarMediakitBtn) sidebarMediakitBtn.addEventListener('click', openMediaKitModal);
-    $('#footer-mediakit').addEventListener('click', openMediaKitModal);
+    const footerMediakitBtn = $('#footer-mediakit');
+    if (footerMediakitBtn) footerMediakitBtn.addEventListener('click', openMediaKitModal);
 
-    const scrollToNewsletter = () => {
-      $('#sidebar-newsletter-email').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => $('#sidebar-newsletter-email').focus(), 400);
-    };
-    $('#btn-open-newsletter').addEventListener('click', scrollToNewsletter);
-    $('#footer-newsletter').addEventListener('click', scrollToNewsletter);
-
-    $('#sidebar-newsletter-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = $('#sidebar-newsletter-email').value.trim();
-      const msg = $('#sidebar-newsletter-msg');
-      msg.textContent = `Berhasil! Buletin pagi akan dikirim ke ${email}.`;
-      msg.classList.remove('hidden');
-      e.target.reset();
-      showToast('Berhasil berlangganan Buletin Kopi & Berita!');
-    });
-
-    // Saved Drawer
-    $('#btn-saved-drawer').addEventListener('click', () => {
-      renderSavedDrawer();
-      $('#saved-drawer-backdrop').classList.remove('hidden');
-    });
-    $('#close-saved-drawer').addEventListener('click', () => $('#saved-drawer-backdrop').classList.add('hidden'));
-    $('#saved-drawer-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'saved-drawer-backdrop') $('#saved-drawer-backdrop').classList.add('hidden');
-    });
+    // Saved Drawer (if present)
+    const closeSavedDrawer = $('#close-saved-drawer');
+    const savedDrawerBackdrop = $('#saved-drawer-backdrop');
+    if (closeSavedDrawer && savedDrawerBackdrop) {
+      closeSavedDrawer.addEventListener('click', () => savedDrawerBackdrop.classList.add('hidden'));
+      savedDrawerBackdrop.addEventListener('click', (e) => {
+        if (e.target.id === 'saved-drawer-backdrop') savedDrawerBackdrop.classList.add('hidden');
+      });
+    }
 
     // Article page controls & modals close
     const backBtn = $('#btn-back-to-portal');
@@ -1031,24 +1006,37 @@
       if (id) openArticleModal(id, true);
       else closeArticleModal(true);
     });
-    $('#close-generic-modal').addEventListener('click', () => $('#generic-modal').classList.add('hidden'));
-    $('#generic-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'generic-modal') $('#generic-modal').classList.add('hidden');
-    });
+    const closeGenericModal = $('#close-generic-modal');
+    const genericModal = $('#generic-modal');
+    if (closeGenericModal && genericModal) {
+      closeGenericModal.addEventListener('click', () => genericModal.classList.add('hidden'));
+      genericModal.addEventListener('click', (e) => {
+        if (e.target.id === 'generic-modal') genericModal.classList.add('hidden');
+      });
+    }
 
-    $('#font-inc').addEventListener('click', () => {
-      state.readerFontSize = Math.min(22, state.readerFontSize + 1);
-      document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
-      localStorage.setItem('nk_font_size', String(state.readerFontSize));
-    });
-    $('#font-dec').addEventListener('click', () => {
-      state.readerFontSize = Math.max(14, state.readerFontSize - 1);
-      document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
-      localStorage.setItem('nk_font_size', String(state.readerFontSize));
-    });
-    $('#modal-bookmark-btn').addEventListener('click', () => {
-      if (state.activeArticleId) toggleBookmark(state.activeArticleId);
-    });
+    const fontInc = $('#font-inc');
+    if (fontInc) {
+      fontInc.addEventListener('click', () => {
+        state.readerFontSize = Math.min(22, state.readerFontSize + 1);
+        document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
+        localStorage.setItem('nk_font_size', String(state.readerFontSize));
+      });
+    }
+    const fontDec = $('#font-dec');
+    if (fontDec) {
+      fontDec.addEventListener('click', () => {
+        state.readerFontSize = Math.max(14, state.readerFontSize - 1);
+        document.documentElement.style.setProperty('--reader-font-size', `${state.readerFontSize}px`);
+        localStorage.setItem('nk_font_size', String(state.readerFontSize));
+      });
+    }
+    const modalBookmarkBtn = $('#modal-bookmark-btn');
+    if (modalBookmarkBtn) {
+      modalBookmarkBtn.addEventListener('click', () => {
+        if (state.activeArticleId) toggleBookmark(state.activeArticleId);
+      });
+    }
 
     // Global delegated clicks
     document.addEventListener('click', (e) => {
@@ -1165,13 +1153,17 @@
       const shareBtn = e.target.closest('[data-share]');
       if (shareBtn) {
         const mode = shareBtn.getAttribute('data-share');
+        const pageUrl = encodeURIComponent(window.location.href);
+        const pageTitle = encodeURIComponent(document.title);
         if (mode === 'copy') {
           if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
           showToast('Tautan artikel berhasil disalin!');
         } else if (mode === 'wa') {
-          showToast('Membuka pratinjau bagikan ke WhatsApp...');
+          window.open(`https://wa.me/?text=${pageTitle}%20${pageUrl}`, '_blank', 'noopener,noreferrer');
+        } else if (mode === 'fb') {
+          window.open(`https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`, '_blank', 'noopener,noreferrer');
         } else {
-          showToast('Membuka pratinjau bagikan ke 𝕏...');
+          window.open(`https://twitter.com/intent/tweet?text=${pageTitle}&url=${pageUrl}`, '_blank', 'noopener,noreferrer');
         }
         return;
       }
@@ -1246,21 +1238,27 @@
       }
     });
 
-    // Cookie Banner
-    if (!localStorage.getItem('nk_cookie_ok')) {
-      $('#cookie-banner').classList.remove('hidden');
+    // Cookie Banner (if present)
+    const cookieBanner = $('#cookie-banner');
+    if (cookieBanner && !localStorage.getItem('nk_cookie_ok')) {
+      cookieBanner.classList.remove('hidden');
+      const cookieAccept = $('#cookie-accept');
+      const cookieSettings = $('#cookie-settings');
+      if (cookieAccept) {
+        cookieAccept.addEventListener('click', () => {
+          localStorage.setItem('nk_cookie_ok', '1');
+          cookieBanner.classList.add('hidden');
+        });
+      }
+      if (cookieSettings) {
+        cookieSettings.addEventListener('click', () => {
+          openInfoModal(
+            'Pengaturan Privasi & Cookie',
+            'Kami menggunakan cookie esensial untuk menyimpan preferensi tampilan portal.'
+          );
+        });
+      }
     }
-    $('#cookie-accept').addEventListener('click', () => {
-      localStorage.setItem('nk_cookie_ok', '1');
-      $('#cookie-banner').classList.add('hidden');
-      showToast('Preferensi cookie disimpan');
-    });
-    $('#cookie-settings').addEventListener('click', () => {
-      openInfoModal(
-        'Pengaturan Privasi & Cookie',
-        'Kami menggunakan cookie esensial untuk menyimpan preferensi tema gelap/terang, artikel tersimpan, serta menampilkan iklan kontekstual yang tidak mengganggu kenyamanan membaca.'
-      );
-    });
 
     // Sinkronisasi real-time jika ada berita/iklan baru dari tab admin.html
     window.addEventListener('storage', (e) => {
@@ -1380,11 +1378,8 @@
     renderCategories();
     renderRegions();
     renderHeroAndTrending();
-    renderShorts();
     renderMpuAd();
     renderNewsGrid();
-    renderPoll();
-    $('#saved-count').textContent = String(state.bookmarks.length);
     bindEvents();
     const initialArticleId = new URLSearchParams(window.location.search).get('artikel');
     if (initialArticleId) openArticleModal(initialArticleId, true);

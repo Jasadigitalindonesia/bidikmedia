@@ -8,32 +8,6 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- TOP UTILITY BAR -->
-  <div class="utility-bar">
-    <div class="container utility-inner">
-      <div class="utility-left">
-        <span id="live-date" class="utility-item">Kamis, 10 Desember 2026</span>
-        <span class="utility-divider">•</span>
-        <div class="weather-widget">
-          <select id="city-select" aria-label="Pilih Kota Cuaca" class="city-select"></select>
-          <span id="weather-display" class="weather-display">⛅ 31°C Cerah Berawan</span>
-        </div>
-      </div>
-      <div class="utility-right">
-        <a href="https://www.instagram.com/borneokini/" target="_blank" rel="noopener noreferrer" class="utility-link utility-social-link" aria-label="Instagram @borneokini">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          <span>@borneokini</span>
-        </a>
-        <button id="btn-open-mediakit" class="utility-link" type="button">Pasang Iklan</button>
-        <button id="btn-open-newsletter" class="utility-link" type="button">Buletin Pagi</button>
-        <button id="btn-theme-toggle" class="theme-btn" type="button" aria-label="Ganti Tema">
-          <span id="theme-icon">🌙</span>
-          <span id="theme-text">Gelap</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- HEADER & MAIN NAVIGATION -->
   <header class="site-header" id="site-header">
     <div class="container header-main">
@@ -54,13 +28,6 @@
           autocomplete="off"
         />
         <button id="search-clear" class="search-clear hidden" type="button" aria-label="Bersihkan pencarian">✕</button>
-      </div>
-
-      <div class="header-actions">
-        <button id="btn-saved-drawer" class="action-btn" type="button" title="Artikel Tersimpan">
-          <span class="action-label">Tersimpan</span>
-          <span id="saved-count" class="badge-count">0</span>
-        </button>
       </div>
     </div>
 
@@ -154,7 +121,7 @@
         </section>
 
         <!-- BERITA TERBARU (PORTAL BERITA KALIMANTAN) -->
-        <section class="section-block">
+        <section class="section-block" id="feed-section">
           <div class="section-header feed-header">
             <div class="section-title-bar">
               <span class="section-accent-bar"></span>
@@ -170,25 +137,40 @@
             </div>
           </div>
 
-          <!-- NEWS LIST (termasuk Native Sponsored Ad di tengah daftar) -->
+          <!-- NEWS LIST -->
           <div class="news-grid" id="news-grid"></div>
         </section>
 
-        <!-- VISUAL STORIES / SOROTAN FOTO & VIDEO -->
-        <section class="section-block" id="shorts-section">
-          <div class="section-header">
-            <div class="section-title-bar">
-              <span class="section-accent-bar"></span>
-              <h2 class="section-title">Sorotan Visual &amp; Video</h2>
+        <!-- HALAMAN BACA ARTIKEL PENUH (2 KOLOM DENGAN SIDEBAR KANAN) -->
+        <section class="article-page-view hidden" id="article-page-view" aria-labelledby="article-modal-title">
+          <div class="article-page-shell">
+            <div class="article-page-topbar">
+              <div class="article-page-nav">
+                <button type="button" class="btn-ghost-sm" id="btn-back-to-portal">← Kembali ke Beranda</button>
+                <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Kalimantan Barat</div>
+              </div>
+              <div class="modal-tools">
+                <button type="button" class="tool-btn" id="font-dec" title="Perkecil Teks">A-</button>
+                <button type="button" class="tool-btn" id="font-inc" title="Perbesar Teks">A+</button>
+              </div>
             </div>
-            <span class="section-note">Klik untuk baca liputan</span>
+
+            <article class="article-reader" id="article-reader-body"></article>
           </div>
-          <div class="shorts-grid" id="shorts-grid"></div>
         </section>
       </div>
 
-      <!-- SIDEBAR KANAN: MPU AD + TERPOPULER + POLLING + NEWSLETTER -->
+      <!-- SIDEBAR KANAN: TERPOPULER + MPU AD -->
       <aside class="newsroom-sidebar">
+        <!-- WIDGET TERPOPULER -->
+        <div class="sidebar-card">
+          <div class="card-head">
+            <h3>Berita Terpopuler</h3>
+            <span class="card-sub">TERKINI</span>
+          </div>
+          <ol class="trending-list" id="trending-list"></ol>
+        </div>
+
         <!-- SLOT IKLAN #2: SIDEBAR MPU (300x250/350) -->
         <div class="ad-slot-wrapper" id="slot-sidebar-mpu" style="margin-top:0;">
           <div class="ad-mpu" id="ad-mpu-card">
@@ -212,60 +194,9 @@
           </div>
         </div>
 
-        <!-- WIDGET TERPOPULER -->
-        <div class="sidebar-card">
-          <div class="card-head">
-            <h3>Berita Terpopuler</h3>
-            <span class="card-sub">TERKINI</span>
-          </div>
-          <ol class="trending-list" id="trending-list"></ol>
-        </div>
-
-        <!-- LIVE POLLING PEMBACA -->
-        <div class="sidebar-card poll-card">
-          <div class="card-head">
-            <h3>Suara Pembaca</h3>
-            <span class="card-sub" id="poll-total-votes">1.200 suara</span>
-          </div>
-          <p class="poll-question" id="poll-question"></p>
-          <div class="poll-options" id="poll-options"></div>
-          <p class="poll-footnote" id="poll-footnote">Pilih salah satu opsi untuk melihat hasil langsung.</p>
-        </div>
-
-        <!-- NEWSLETTER CARD -->
-        <div class="sidebar-card newsletter-card">
-          <span class="newsletter-tag">BULETIN PAGI</span>
-          <h3>Ringkasan Berita Pagi</h3>
-          <p>Dapatkan 5 berita utama dan analisis ekonomi langsung ke email Anda setiap pagi pukul 06.30 WIB.</p>
-          <form id="sidebar-newsletter-form" class="newsletter-form">
-            <input type="email" id="sidebar-newsletter-email" placeholder="Alamat email Anda" required />
-            <button type="submit" class="btn-primary-full">Langganan Gratis</button>
-          </form>
-          <p id="sidebar-newsletter-msg" class="form-feedback hidden"></p>
-        </div>
-
       </aside>
     </div>
   </main>
-
-  <!-- HALAMAN BACA ARTIKEL PENUH (MENGGANTIKAN PORTAL SAAT ARTIKEL DIKLIK) -->
-  <section class="container article-page-view hidden" id="article-page-view" aria-labelledby="article-modal-title">
-    <div class="article-page-shell">
-      <div class="article-page-topbar">
-        <div class="article-page-nav">
-          <button type="button" class="btn-ghost-sm" id="btn-back-to-portal">← Kembali ke Beranda</button>
-          <div class="modal-breadcrumb" id="article-breadcrumb">Beranda / Kalimantan Barat</div>
-        </div>
-        <div class="modal-tools">
-          <button type="button" class="tool-btn" id="font-dec" title="Perkecil Teks">A-</button>
-          <button type="button" class="tool-btn" id="font-inc" title="Perbesar Teks">A+</button>
-          <button type="button" class="tool-btn" id="modal-bookmark-btn" title="Simpan Artikel">🔖 Simpan</button>
-        </div>
-      </div>
-
-      <article class="article-reader" id="article-reader-body"></article>
-    </div>
-  </section>
 
   <!-- FOOTER -->
   <footer class="site-footer">
@@ -310,33 +241,17 @@
       </div>
 
       <div>
-        <h5>Layanan Komersial</h5>
+        <h5>Layanan</h5>
         <ul class="footer-links">
           <li><button type="button" class="footer-link-btn" id="footer-mediakit">Pasang Iklan / Media Kit</button></li>
-          <li><button type="button" class="footer-link-btn" id="footer-newsletter">Buletin Pagi</button></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>© 2026 PT Borneo Kini Digital Nusantara. Seluruh hak cipta dilindungi.</span>
-      <span>Terverifikasi Dewan Pers</span>
+      <span>borneokini.com • Portal Berita Kalimantan Barat</span>
     </div>
   </footer>
-
-  <!-- SLOT IKLAN #4: STICKY BOTTOM ANCHOR AD -->
-  <div class="sticky-anchor-ad" id="slot-sticky-bottom">
-    <div class="container sticky-ad-inner">
-      <div class="sticky-ad-left">
-        <span class="ad-label">IKLAN</span>
-        <img id="ad-sticky-img" class="ad-sticky-img" src="assets/images/logo-icon.png" alt="Foto Iklan Bawah" />
-        <span class="sticky-ad-text" id="ad-sticky-text">Ikuti Liputan Terkini Kalimantan Barat &amp; Buletin Resmi Borneo Kini</span>
-      </div>
-      <div class="sticky-ad-actions">
-        <button class="ad-cta-sm" id="ad-sticky-cta" type="button">Aktifkan Promo</button>
-        <button class="ad-close-icon" data-close-ad="slot-sticky-bottom" type="button" aria-label="Tutup iklan bawah">✕</button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: PROMO / LANDING IKLAN & PASANG IKLAN (MEDIA KIT) -->
   <div class="modal-backdrop hidden" id="generic-modal" role="dialog" aria-modal="true">
@@ -346,28 +261,6 @@
         <button type="button" class="tool-close" id="close-generic-modal" aria-label="Tutup Modal">✕</button>
       </div>
       <div class="modal-card-body" id="generic-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- DRAWER: ARTIKEL TERSIMPAN -->
-  <div class="drawer-backdrop hidden" id="saved-drawer-backdrop">
-    <aside class="saved-drawer" aria-label="Daftar Artikel Tersimpan">
-      <div class="drawer-head">
-        <h3>🔖 Artikel Tersimpan</h3>
-        <button type="button" class="tool-close" id="close-saved-drawer">✕</button>
-      </div>
-      <div class="drawer-body" id="saved-drawer-list"></div>
-    </aside>
-  </div>
-
-  <!-- COOKIE CONSENT BANNER -->
-  <div class="cookie-banner hidden" id="cookie-banner">
-    <div class="cookie-content">
-      <p><strong>Privasi &amp; Cookie:</strong> borneokini.com menggunakan cookie untuk personalisasi berita dan menayangkan iklan yang relevan.</p>
-      <div class="cookie-actions">
-        <button type="button" class="btn-ghost-sm" id="cookie-settings">Pengaturan</button>
-        <button type="button" class="btn-primary-sm" id="cookie-accept">Setuju &amp; Lanjutkan</button>
-      </div>
     </div>
   </div>
 

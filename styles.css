@@ -62,7 +62,7 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
-  padding-bottom: 58px;
+  padding-bottom: 0;
 }
 
 body.adfree-active {
@@ -1851,17 +1851,16 @@ button {
 
 /* ---------------- HALAMAN ARTIKEL PENUH ---------------- */
 .article-page-view {
-  padding-block: 18px 36px;
+  padding-bottom: 24px;
 }
 
 .article-page-shell {
-  width: min(860px, 100%);
-  margin-inline: auto;
+  width: 100%;
   background: var(--surface);
   color: var(--text);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
 }
 
@@ -1956,6 +1955,118 @@ button {
   padding: 24px 30px 34px;
 }
 
+.reader-subtitle {
+  font-size: 16px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+
+.reader-byline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-byline strong {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.reader-share-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 14px;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-share-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-right: 4px;
+}
+
+.share-pill-btn {
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.share-pill-btn.share-fb { background: #1877f2; }
+.share-pill-btn.share-wa { background: #16a34a; }
+.share-pill-btn.share-x { background: #0f172a; }
+.share-pill-btn.share-copy { background: var(--accent); }
+
+.reader-ad-box {
+  margin-top: 20px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: linear-gradient(95deg, #061a33 0%, #0369a1 60%, #0284c7 100%);
+  color: #ffffff;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+
+.reader-ad-box h4 {
+  margin: 4px 0;
+  font-size: 15.5px;
+}
+
+.reader-ad-box p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e0f2fe;
+}
+
+.comment-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .comment-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.related-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 2px solid var(--border);
+}
+
+.related-section-head {
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 14px;
+  padding-left: 10px;
+  border-left: 4px solid #f94819;
+}
+
 .related-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1964,14 +2075,13 @@ button {
 
 .related-card {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 12px;
+  overflow: hidden;
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .related-card:hover {
@@ -1983,12 +2093,10 @@ button {
 }
 
 .related-thumb {
-  width: 88px;
-  height: 66px;
-  border-radius: 4px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  flex-shrink: 0;
-  background: #0b1f33;
+  background: #061a33;
 }
 
 .related-thumb img {
@@ -1998,13 +2106,12 @@ button {
 }
 
 .related-body {
-  min-width: 0;
-  flex: 1;
+  padding: 10px 12px 12px;
 }
 
 .related-body h4 {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -2013,21 +2120,6 @@ button {
   .related-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.reader-title {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  font-size: clamp(23px, 2.8vw, 31px);
-  line-height: 1.22;
-  margin: 8px 0 10px;
-}
-
-.reader-subtitle {
-  font-size: 16px;
-  color: var(--text-muted);
-  margin: 0 0 16px;
 }
 
 .reader-meta-bar {
@@ -2096,6 +2188,8 @@ button {
   font-size: var(--reader-font-size);
   line-height: 1.72;
   margin: 0 0 15px;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .reader-quote {
